@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lights Out! Playtest v0.1</title>
+<style>
+  @page { size: letter; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1a1a1a; }
+  .page { width: 8.5in; height: 11in; padding: 0.45in 0.5in; overflow: hidden; page-break-after: always; position: relative; }
+
+  /* Rules page */
+  .rules h1 { font-size: 30pt; margin: 0; letter-spacing: 1px; font-style: italic; }
+  .rules h1 span { color: #ff8000; }
+  .rules .tagline { font-size: 10pt; margin: 2px 0 10px; color: #555; }
+  .rules .cols { column-count: 2; column-gap: 0.3in; font-size: 9pt; line-height: 1.33; }
+  .rules h2 { font-size: 11pt; margin: 8px 0 3px; padding: 2px 6px; background: #1a1a1a; color: #fff; border-left: 5px solid #ff8000; break-after: avoid; }
+  .rules p { margin: 0 0 5px; }
+  .rules ol, .rules ul { margin: 0 0 5px; padding-left: 16px; }
+  .rules li { margin-bottom: 2px; }
+  .rules .box { border: 1.5px solid #ff8000; border-radius: 6px; padding: 4px 7px; margin: 4px 0 6px; background: #fff6ec; break-inside: avoid; }
+
+  /* Race board */
+  .board h1 { font-size: 18pt; margin: 0 0 6px; text-align: center; font-style: italic; }
+  .board .layout { display: grid; grid-template-columns: 66mm 34mm 66mm; justify-content: space-between; align-items: start; }
+  .slot { width: 63mm; height: 88mm; border: 1.5px dashed #999; border-radius: 3mm; display: flex; align-items: center; justify-content: center; text-align: center; color: #888; font-size: 10pt; margin-bottom: 5mm; }
+  .laps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm; width: 63mm; }
+  .laps div { border: 1.5px solid #1a1a1a; border-radius: 2mm; height: 13mm; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11pt; }
+  .laps .label { grid-column: 1 / -1; border: none; height: auto; font-size: 9pt; color: #555; }
+  .strip { display: flex; flex-direction: column; align-items: center; }
+  .strip .end { font-size: 8pt; font-weight: 700; text-align: center; padding: 2mm 0; }
+  .strip .end.top { transform: rotate(180deg); }
+  .strip .cell { width: 26mm; height: 15mm; border: 1.5px solid #1a1a1a; margin-top: -1.5px; display: flex; align-items: center; justify-content: center; font-size: 16pt; font-weight: 800; }
+  .strip .cell.p2 { background: #eef3ff; }
+  .strip .cell.p2 span { transform: rotate(180deg); }
+  .strip .cell.p1 { background: #fff1e3; }
+  .strip .middle { width: 32mm; height: 3mm; background: repeating-linear-gradient(90deg, #1a1a1a 0 3mm, #fff 3mm 6mm); border: 1px solid #1a1a1a; }
+  .board .help { font-size: 8.5pt; color: #333; margin-top: 4mm; line-height: 1.35; }
+
+  /* Card sheets */
+  .sheet { width: 8.5in; height: 11in; display: grid; grid-template-columns: repeat(3, 63mm); grid-template-rows: repeat(3, 88mm); justify-content: center; align-content: center; page-break-after: always; }
+  .cell-cut { width: 63mm; height: 88mm; outline: 0.2mm dashed #c8c8c8; }
+  .card { width: 63mm; height: 88mm; border-radius: 3.2mm; border: 2.4mm solid var(--frame); background: var(--bg); padding: 1.8mm 2mm; display: flex; flex-direction: column; font-size: 6.6pt; line-height: 1.25; overflow: hidden; }
+  .card .kind { font-size: 5.5pt; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; opacity: 0.75; }
+  .card .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .card .name { font-size: 11pt; font-weight: 800; }
+  .card .num { font-size: 11pt; font-weight: 800; color: var(--frame); }
+  .card .sub { font-size: 6.2pt; color: #444; margin-bottom: 1mm; }
+  .card .art { height: 25mm; border: 0.6mm solid var(--frame); border-radius: 1.5mm; background: #fff; display: flex; align-items: center; justify-content: center; margin-bottom: 1.2mm; position: relative; overflow: hidden; }
+  .card .art .ghost { font-size: 44pt; font-weight: 900; color: var(--frame); opacity: 0.13; font-style: italic; }
+  .card .art .hint { position: absolute; bottom: 0.6mm; right: 1mm; font-size: 5pt; color: #aaa; }
+  .card .ability { background: #fff; border-radius: 1.2mm; padding: 0.8mm 1.2mm; margin-bottom: 1mm; }
+  .card .ability b { color: #c0392b; }
+  .card .move { border-top: 0.3mm solid rgba(0,0,0,0.25); padding: 0.9mm 0; }
+  .card .move .row { display: flex; align-items: baseline; gap: 1.2mm; }
+  .card .move .cost { min-width: 9mm; font-size: 7pt; }
+  .card .move .mname { font-weight: 800; font-size: 8pt; flex: 1; }
+  .card .move .dmg { font-weight: 900; font-size: 8pt; }
+  .card .move .mtext { margin-left: 10.2mm; }
+  .card .foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 6pt; font-weight: 700; border-top: 0.3mm solid rgba(0,0,0,0.25); padding-top: 0.8mm; }
+  .card .battery { display: flex; justify-content: space-between; align-items: center; background: #1a1a1a; color: #fff; border-radius: 1mm; padding: 0.6mm 1.5mm; margin-top: 0.8mm; font-weight: 800; font-size: 7pt; }
+  .card .battery span { width: 5mm; text-align: center; }
+  .card .title { font-size: 12pt; font-weight: 800; margin: 0.6mm 0 1mm; }
+  .card .big-icon { font-size: 30pt; text-align: center; margin: 2mm 0; }
+  .card .text { font-size: 7.6pt; line-height: 1.32; background: rgba(255,255,255,0.85); border-radius: 1.2mm; padding: 1.3mm 1.6mm; }
+  .card .when { display: inline-block; font-size: 5.8pt; font-weight: 800; background: var(--frame); color: #fff; border-radius: 1mm; padding: 0.3mm 1.2mm; margin-bottom: 1mm; }
+  .card .flavor { font-style: italic; color: #555; font-size: 6pt; margin-top: auto; }
+  .card .chips { display: flex; gap: 1mm; flex-wrap: wrap; margin-bottom: 1mm; }
+  .card .chips span { font-size: 6pt; font-weight: 800; background: #1a1a1a; color: #fff; border-radius: 1mm; padding: 0.3mm 1.2mm; }
+  .card .stats { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; background: #fff; border-radius: 1.2mm; margin-bottom: 1.2mm; }
+  .card .stats div { padding: 0.8mm 0; }
+  .card .stats b { display: block; font-size: 12pt; }
+  .card .stats small { font-size: 5.5pt; color: #555; text-transform: uppercase; }
+  .card .tire { width: 30mm; height: 30mm; border-radius: 50%; margin: 2mm auto; background: radial-gradient(circle, #555 0 34%, #222 35% 52%, var(--frame) 53% 60%, #222 61% 100%); }
+  .card .life { text-align: center; font-size: 13pt; font-weight: 900; }
+  .card .blank-line { border-bottom: 0.3mm solid #999; height: 3.6mm; }
+  .card .rc-band { height: 4mm; margin: -1.8mm -2mm 1.2mm; background: repeating-linear-gradient(45deg, #1a1a1a 0 2.5mm, #ffd400 2.5mm 5mm); }
+  .card .ref li { margin-bottom: 0.6mm; }
+  .card .ref ol { padding-left: 3.5mm; margin: 0 0 1mm; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: RULES -->
+<section class="page rules">
+  <h1>LIGHTS <span>OUT!</span></h1>
+  <div class="tagline">An F1 battle card game · 2 players · 15–20 minutes · Playtest v0.1</div>
+  <div class="cols">
+    <h2>You need</h2>
+    <p>The cards and Race Board, one 6-sided die, a coin for the <b>gap token</b>, a paperclip per player for the <b>battery</b>, and damage counters or pennies for <b>tire wear</b> (each one = 10).</p>
+
+    <h2>Setup</h2>
+    <ol>
+      <li>Pick a <b>Track</b> and put it on the board. Shuffle the <b>Race Control</b> cards face down (add any extra card the Track lists). Shuffle the <b>Pit Wall</b> cards face down.</li>
+      <li>Each player picks a <b>driver</b> and a dry tire (Soft, Medium or Hard) and tucks the tire under the driver.</li>
+      <li>Clip your battery to <b>1⚡</b>. If your driver is <b>Strong</b> on this Track's type, start at 2⚡.</li>
+      <li>Draw 3 Pit Wall cards.</li>
+      <li><b>Qualifying:</b> both roll the die. The higher roll takes pole: put the gap token on their 1. Tie? Roll again.</li>
+    </ol>
+
+    <h2>The gap token</h2>
+    <p>The token always sits on the <b>leader's</b> side of the strip. Its number is how far ahead they are.</p>
+    <div class="box"><b>Pull 2</b> = move the token 2 spaces toward <b>your</b> end.</div>
+    <ul>
+      <li><b>Leading?</b> Pulling grows your lead (it stops at 6).</li>
+      <li><b>Chasing?</b> Pulling closes the gap, but you get stuck on the leader's 1. That's dirty air. To get past you need an <b>Overtake</b>.</li>
+    </ul>
+    <div class="box"><b>Overtake</b> = move the token to <b>your</b> 1. You can only Overtake when the token is inside the Track's <b>Overtake Range</b>. Range 2 means the token is on the leader's 1 or 2.</div>
+    <p>Pit stops and penalties push the token toward your opponent and <b>can</b> carry it across the middle.</p>
+
+    <h2>Each lap</h2>
+    <ol>
+      <li>The leader flips the top Race Control card and everyone follows it.</li>
+      <li>The leader takes a turn, then the chaser.</li>
+      <li>Move the lap marker. When the last lap ends, whoever leads <b>wins!</b> 🏁</li>
+    </ol>
+
+    <h2>Your turn</h2>
+    <ol>
+      <li><b>Pit stop</b> (if you want to, or if your tires are worn out). Push the token <b>Pit Loss</b> spaces toward your opponent, clear your wear counters, and fit a new tire.</li>
+      <li><b>Charge:</b> +1⚡ (max 4).</li>
+      <li><b>Draw</b> 1 Pit Wall card (max 5 in hand).</li>
+      <li><b>Play</b> any Pit Wall cards you like.</li>
+      <li><b>Use one move</b> by paying its ⚡. Every driver also has <b>Push: ⚡ = Pull 1</b>.</li>
+      <li><b>Tire wear:</b> add 1 wear counter. When your counters reach your tire's life, the tires are worn out. Pit next turn.</li>
+    </ol>
+
+    <h2>Tires</h2>
+    <p><b style="color:#d62828">Soft 30</b>: every Pull +1 (so Push pulls 2!). <b style="color:#c99a00">Medium 50</b>. <b>Hard 70</b>. <b style="color:#2a9d3f">Inter 50</b>: for the rain.</p>
+    <p><b>Two-tire rule:</b> in a dry race you must run two different dry tires. Break it and at the finish push the token 2 toward your opponent (a 5-second penalty).</p>
+    <p><b>Rain:</b> on a WET track, dry tires take 2 wear counters a turn and Inters get +1 on every Pull. On a DRY track, Inters take 2. If it rained at all, skip the two-tire rule.</p>
+
+    <h2>Driver words</h2>
+    <ul>
+      <li><b>Ability</b>: always on. No ⚡ needed.</li>
+      <li><b>Strong: TYPE</b>: start with 2⚡ on tracks of that type.</li>
+      <li><b>Weak: CONDITION</b>: while it's true, your Overtake moves cost 1⚡ more.</li>
+      <li><b>Mistake</b>: a Race Control card with the Mistake tag.</li>
+    </ul>
+
+    <h2>Season mode</h2>
+    <p>Race both tracks. The winner scores 25 points, second scores 18. Most points is <b>World Champion</b>. 🏆</p>
+    <p style="color:#666"><i>Every number here is a first guess. Write down anything that felt unfair, slow or boring.</i></p>
+  </div>
+</section>
+
+<!-- PAGE 2: RACE BOARD -->
+<section class="page board">
+  <h1>RACE BOARD</h1>
+  <div class="layout">
+    <div>
+      <div class="slot">Track card</div>
+      <div class="laps" id="laps"><div class="label">Lap marker: start on 1</div></div>
+    </div>
+    <div class="strip" id="strip"></div>
+    <div>
+      <div class="slot">Race Control<br>(face down,<br>flip 1 per lap)</div>
+      <div class="slot">Pit Wall deck<br>(face down,<br>draw 1 per turn)</div>
+    </div>
+  </div>
+  <div class="help">Sit across from each other with the strip between you. Your end of the strip is the one closest to you. <b>Pull</b> moves the token toward you. Chasing, you stop on the leader's 1 unless you <b>Overtake</b>. Pit stops push the token toward your opponent and can cross the middle.</div>
+</section>
+
+<div id="sheets"></div>
+
+<script>
+const ORANGE = '#ff8000';
+const TEAM = { McLaren: { frame: ORANGE, bg: '#fff1e3' } };
+
+const drivers = [
+  {
+    name: 'Lando Norris', num: '4', team: 'McLaren', flag: '🇬🇧',
+    ability: ['Pole Sitter', 'In qualifying, roll 2 dice and keep the higher one.'],
+    moves: [
+      { cost: '⚡⚡', name: 'Purple Sector', dmg: 'Pull 2', text: 'Then draw a Pit Wall card.' },
+      { cost: '⚡⚡⚡', name: 'Late Lunge', dmg: 'Overtake', text: 'Then roll. On a 1 you lock up: take 2 wear counters.' },
+    ],
+    strong: 'FAST', weak: 'WET',
+  },
+  {
+    name: 'Oscar Piastri', num: '81', team: 'McLaren', flag: '🇦🇺',
+    ability: ['Ice Cold', 'Oscar never rolls for Mistake cards. They can\'t touch him.'],
+    moves: [
+      { cost: '⚡⚡', name: 'Undercut', dmg: 'Pull 3', text: 'Only on a turn you pitted. This Pull can cross the middle.' },
+      { cost: '⚡⚡⚡', name: 'Switchback', dmg: 'Overtake', text: 'Defend cards can\'t stop it.' },
+    ],
+    strong: 'STREET', weak: 'HOT',
+  },
+];
+
+const tracks = [
+  {
+    name: 'Silverstone', gp: 'British Grand Prix', flag: '🇬🇧', chips: ['FAST', 'DAY'],
+    laps: 8, pit: 4, range: 2,
+    rule: '<b>British weather:</b> shuffle the extra Rain! card into Race Control.',
+    flavor: 'Flat out through Maggotts and Becketts. Bring a raincoat.',
+  },
+  {
+    name: 'Melbourne', gp: 'Australian Grand Prix', flag: '🇦🇺', chips: ['STREET', 'DAY'],
+    laps: 8, pit: 3, range: 1,
+    rule: '<b>Walls everywhere:</b> shuffle the extra Safety Car card into Race Control.',
+    flavor: 'Albert Park, around the lake. The season starts here.',
+  },
+];
+
+const tires = [
+  { name: 'Soft', color: '#d62828', bg: '#fdeaea', life: 30, text: '<b>Fast!</b> Every Pull +1, so Push pulls 2. Wears out quick.' },
+  { name: 'Medium', color: '#f2c200', bg: '#fff8dc', life: 50, text: 'The all-rounder. No bonus, no worries.' },
+  { name: 'Hard', color: '#9a9a9a', bg: '#f4f4f4', life: 70, text: 'Lasts almost the whole race.' },
+  { name: 'Intermediate', color: '#2a9d3f', bg: '#e8f6eb', life: 50, text: 'For the rain. WET track: every Pull +1. DRY track: take 2 wear counters a turn.' },
+];
+
+const raceControl = [
+  { n: 3, flag: '🟢', name: 'Green Flag', text: 'Clean racing. Nothing happens this lap.' },
+  { n: 1, flag: '🚨', name: 'Safety Car', text: 'Bunch up! Move the token to the leader\'s 1. Pit stops cost only 1 this lap.' },
+  { n: 1, flag: '🚨', name: 'Safety Car', extra: 'Melbourne', text: 'Bunch up! Move the token to the leader\'s 1. Pit stops cost only 1 this lap.' },
+  { n: 1, flag: '🟨', name: 'Virtual Safety Car', text: 'Everyone slows down. No moves this lap (you can still pit, charge and play cards). Pit stops cost 2 less.' },
+  { n: 1, flag: '🌧️', name: 'Rain!', text: 'The track is WET until Sun\'s Out flips. Dry tires take 2 wear counters a turn. Time for Inters?' },
+  { n: 1, flag: '🌧️', name: 'Rain!', extra: 'Silverstone', text: 'The track is WET until Sun\'s Out flips. Dry tires take 2 wear counters a turn. Time for Inters?' },
+  { n: 1, flag: '☀️', name: 'Sun\'s Out', text: 'The track is DRY again. Inters take 2 wear counters a turn. Already dry? Nothing happens.' },
+  { n: 1, flag: '🟡', name: 'Yellow Flag', text: 'Waved yellows. No Overtakes this lap.' },
+  { n: 1, flag: '🔵', name: 'Backmarkers', text: 'Traffic ahead! The leader\'s Pulls are 1 less this lap.' },
+  { n: 1, flag: '💨', name: 'Slipstream', text: 'The chaser tucks into the tow: +1⚡.' },
+  { n: 1, flag: '💥', name: 'Lock-Up', mistake: true, text: 'Both drivers roll. On a 1 or 2 you lock up: take 1 wear counter and push the token 1 toward your opponent.' },
+  { n: 1, flag: '⚠️', name: 'Track Limits', mistake: true, text: 'Both drivers roll. On a 1, 5-second penalty: push the token 2 toward your opponent.' },
+  { n: 1, flag: '🛞', name: 'Debris', text: 'Both drivers roll. On a 1, puncture! You must pit on your turn this lap.' },
+  { n: 1, flag: '🟥', name: 'Red Flag', text: 'Race stopped! Both drivers fit any tire for free and clear all wear. Move the token to the leader\'s 1.' },
+];
+
+const pitWall = [
+  { n: 3, name: 'Defend', when: 'Opponent\'s turn', text: 'Play when your opponent Overtakes you. Their Overtake fails. Take 1 wear counter.' },
+  { n: 2, name: 'Fast Pit Stop', when: 'When you pit', text: 'A 1.9-second stop! Your pit stop costs 2 less.' },
+  { n: 2, name: 'Overtake Mode', when: 'Your turn', text: 'Chasing and inside the Overtake Range? +2⚡ (max 4).' },
+  { n: 2, name: 'Fastest Lap', when: 'Your turn', text: 'Pull 2. Take 1 wear counter.' },
+  { n: 2, name: 'Tire Management', when: 'Your turn', text: 'Remove 2 wear counters.' },
+  { n: 2, name: 'Lift and Coast', when: 'Your turn', text: '+2⚡ (max 4) and remove 1 wear counter. You can\'t use a move this turn.' },
+  { n: 2, name: 'Race Engineer', when: 'Your turn', text: '"Push now, push now!" Draw 2 Pit Wall cards.' },
+  { n: 1, name: 'Strategy Call', when: 'Your turn', text: 'Look at the top 3 Race Control cards. Put them back in any order.' },
+  { n: 1, name: 'Perfect Start', when: 'Lap 1 only', text: 'Lights out and away! Pull 2.' },
+  { n: 1, name: 'Late Braking', when: 'Your turn', text: 'Your Overtake move costs 1⚡ less this turn.' },
+];
+
+
+function driverCard(d) {
+  const t = TEAM[d.team];
+  const moves = d.moves.map(m => `
+    <div class="move">
+      <div class="row"><span class="cost">${m.cost}</span><span class="mname">${m.name}</span><span class="dmg">${m.dmg}</span></div>
+      <div class="mtext">${m.text}</div>
+    </div>`).join('');
+  return `<div class="card" style="--frame:${t.frame};--bg:${t.bg}">
+    <div class="kind">Driver</div>
+    <div class="top"><span class="name">${d.name}</span><span class="num">#${d.num}</span></div>
+    <div class="sub">${d.team} · ${d.flag} · 2026</div>
+    <div class="art"><span class="ghost">${d.num}</span><span class="hint">draw your driver here</span></div>
+    <div class="ability"><b>Ability · ${d.ability[0]}</b><br>${d.ability[1]}</div>
+    ${moves}
+    <div class="foot"><span>Strong: ${d.strong}</span><span>Weak: ${d.weak}</span></div>
+    <div class="battery"><span>⚡</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+  </div>`;
+}
+
+function blankDriver() {
+  return `<div class="card" style="--frame:#555;--bg:#f6f6f6">
+    <div class="kind">Driver · make your own</div>
+    <div class="top"><span class="name blank-line" style="flex:1;margin-right:2mm"></span><span class="num">#__</span></div>
+    <div class="sub">Team ____________ · Flag ____</div>
+    <div class="art"><span class="hint">draw your driver and helmet</span></div>
+    <div class="ability"><b>Ability · ____________</b><div class="blank-line"></div><div class="blank-line"></div></div>
+    <div class="move"><div class="row"><span class="cost">⚡⚡</span><span class="mname">____________</span><span class="dmg">Pull __</span></div><div class="blank-line"></div></div>
+    <div class="move"><div class="row"><span class="cost">⚡⚡⚡</span><span class="mname">____________</span><span class="dmg">Overtake</span></div><div class="blank-line"></div></div>
+    <div class="foot"><span>Strong: ______</span><span>Weak: ______</span></div>
+    <div class="battery"><span>⚡</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+  </div>`;
+}
+
+function trackCard(t) {
+  return `<div class="card" style="--frame:#1f6f4a;--bg:#eaf5ee">
+    <div class="kind">Track</div>
+    <div class="top"><span class="name">${t.name}</span><span class="num" style="font-size:14pt">${t.flag}</span></div>
+    <div class="sub">${t.gp}</div>
+    <div class="chips">${t.chips.map(c => `<span>${c}</span>`).join('')}</div>
+    <div class="stats">
+      <div><b>${t.laps}</b><small>Laps</small></div>
+      <div><b>${t.pit}</b><small>Pit Loss</small></div>
+      <div><b>${t.range}</b><small>Overtake Range</small></div>
+    </div>
+    <div class="text">${t.rule}</div>
+    <div class="flavor">${t.flavor}</div>
+  </div>`;
+}
+
+function tireCard(t) {
+  return `<div class="card" style="--frame:${t.color};--bg:${t.bg}">
+    <div class="kind">Tire</div>
+    <div class="top"><span class="name">${t.name}</span></div>
+    <div class="tire"></div>
+    <div class="life">Tire Life ${t.life}</div>
+    <div class="text" style="margin-top:1.5mm">${t.text}</div>
+  </div>`;
+}
+
+function rcCard(c) {
+  const tag = c.mistake ? '<span class="when" style="background:#c0392b">Mistake</span> ' : '';
+  const extra = c.extra ? `<div class="flavor">Extra card: only add it at ${c.extra}.</div>` : '';
+  return `<div class="card" style="--frame:#1a1a1a;--bg:#fffbe0">
+    <div class="rc-band"></div>
+    <div class="kind">Race Control</div>
+    <div class="title">${c.name}</div>
+    <div class="big-icon">${c.flag}</div>
+    <div>${tag}</div>
+    <div class="text">${c.text}</div>
+    ${extra}
+  </div>`;
+}
+
+function pitCard(c) {
+  return `<div class="card" style="--frame:#1d4e89;--bg:#eaf1fb">
+    <div class="kind">Pit Wall</div>
+    <div class="title">${c.name}</div>
+    <div><span class="when">${c.when}</span></div>
+    <div class="text">${c.text}</div>
+  </div>`;
+}
+
+function blankPit() {
+  return `<div class="card" style="--frame:#1d4e89;--bg:#eaf1fb">
+    <div class="kind">Pit Wall · make your own</div>
+    <div class="title blank-line" style="height:6mm"></div>
+    <div><span class="when">When: ________</span></div>
+    <div class="text">${'<div class="blank-line"></div>'.repeat(6)}</div>
+  </div>`;
+}
+
+function refCard() {
+  return `<div class="card" style="--frame:${ORANGE};--bg:#fff">
+    <div class="kind">Quick reference</div>
+    <div class="title">Your turn</div>
+    <div class="ref"><ol>
+      <li>Pit stop? (must, if worn out)</li>
+      <li>Charge +1⚡ (max 4)</li>
+      <li>Draw 1 (max 5 in hand)</li>
+      <li>Play Pit Wall cards</li>
+      <li>One move. <b>Push: ⚡ = Pull 1</b></li>
+      <li>Add 1 wear counter</li>
+    </ol></div>
+    <div class="text"><b>Pull</b>: token toward you. Chasing, you stop on the leader's 1.<br><b>Overtake</b>: token to your 1, only inside the Overtake Range.<br><b>Pit</b>: push token Pit Loss toward opponent.</div>
+  </div>`;
+}
+
+const expand = list => list.flatMap(c => Array(c.n || 1).fill(c));
+
+const cards = [
+  ...drivers.map(driverCard),
+  ...tracks.map(trackCard),
+  ...tires.flatMap(t => [tireCard(t), tireCard(t)]),
+  ...expand(raceControl).map(rcCard),
+  ...expand(pitWall).map(pitCard),
+  refCard(), refCard(),
+  blankDriver(), blankDriver(), blankDriver(),
+  blankPit(), blankPit(), blankPit(),
+];
+
+const sheets = [];
+for (let i = 0; i < cards.length; i += 9) {
+  sheets.push(`<section class="sheet">${cards.slice(i, i + 9).map(c => `<div class="cell-cut">${c}</div>`).join('')}</section>`);
+}
+document.getElementById('sheets').innerHTML = sheets.join('');
+
+// Race board: gap strip (player 2's end at the top, upside down for them) and lap boxes
+const strip = document.getElementById('strip');
+let s = '<div class="end top">PLAYER 2\'S END</div>';
+for (let n = 6; n >= 1; n--) s += `<div class="cell p2"><span>${n}</span></div>`;
+s += '<div class="middle"></div>';
+for (let n = 1; n <= 6; n++) s += `<div class="cell p1"><span>${n}</span></div>`;
+s += '<div class="end">PLAYER 1\'S END</div>';
+strip.innerHTML = s;
+
+const laps = document.getElementById('laps');
+for (let n = 1; n <= 8; n++) laps.innerHTML += `<div>${n}</div>`;
+laps.innerHTML += '<div>🏁</div>';
+</script>
+</body>
+</html>
