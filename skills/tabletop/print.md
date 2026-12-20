@@ -1,7 +1,7 @@
 # Printing
 
 1. `python3 -m tabletop pdf <game>` writes the game's PDF from its HTML with headless Chrome (set `$CHROME` if Chrome isn't in the usual place).
-2. `python3 -m tabletop check <game>` fails on any `OVERFLOW` flag (a page or card whose text doesn't fit gets a red outline), fails on banned terms in the handout, and writes `tmp/print-check/<slug>/sheet.png` (a contact sheet) and `rules-1.png`. Read both images. The rules must fit one page.
+2. `python3 -m tabletop check <game>` fails on any `OVERFLOW` flag (a page or card whose text doesn't fit gets a red border and an OVERFLOW label), fails on banned terms in the handout, and writes `tmp/print-check/<slug>/sheet.png` (a contact sheet) and `rules-1.png`. Read both images. The rules must fit one page.
 3. Add `--against OLD.pdf` to compare page by page, pixel by pixel. Use it after a refactor that shouldn't change the print.
 4. Print on US Letter at 100% scale, never "fit to page", so cards stay 63 x 88 mm.
 5. Never send a file to a printer. Give the user the PDF path and `open <pdf>` only when asked.
