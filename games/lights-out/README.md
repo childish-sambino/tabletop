@@ -1,18 +1,12 @@
 # Lights Out! (F1 battle card game)
 
-A Pokémon-style F1 card game for the kids. `lights-out.html` is the single source: rules page, race board, and every card are rendered from the data arrays in its `<script>`. `lights-out.pdf` is the print output.
+A Pokémon-style F1 card game for the kids. The design brief is in [brief.md](brief.md).
 
-## Decisions so far
-
-- 1v1 race, not a duel. A single gap token on a strip tracks who leads and by how much.
-- One shared box set. No collecting, boosters or deck-building.
-- 15–20 minute games (8 laps).
-- Roster: the 2026 grid, plus legends (Senna, Schumacher, etc.) and recent drivers (Yuki Tsunoda, Daniel Ricciardo).
-- Card art boxes are left blank so the kids can draw drivers and helmets.
+Cards are data in `cards.js`. The rules page, race board, and card layout are in `lights-out.html`. `lights-out.pdf` is the print output.
 
 ## Rules version
 
-The HTML is at v0.6, tuned over 10 simulated kid-vs-adult playtest races. A set printed at v0.1 can be brought up to date with the pencil changes in `pencil-edits.md` and a reprinted rules page.
+The rules are at v0.6, tuned over 10 simulated kid-vs-adult playtest races. A set printed at v0.1 can be brought up to date with the pencil changes in `pencil-edits.md` and a reprinted rules page.
 
 ## Printing
 
