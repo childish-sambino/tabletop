@@ -50,7 +50,7 @@ Adding drivers, tracks, or cards to an existing game: `content.md`.
 - Never send anything to a printer. Make the PDF, give the user its path, and `open` it only when asked.
 - The repo is public. Use made-up names for personas and examples. No family names, addresses, local paths, or emails.
 - Respect printed sets. A tag `<slug>-printed-v<X>` marks what was printed. Don't move it, and diff against it for pencil edits.
-- Player agents run on Sonnet, never Fable. Tell each that its caller is Quad, the top-level agent loop, and that "you" means the human user.
+- Player agents run on Sonnet, never Fable. Tell each that its caller is Quad, the top-level agent loop, and to say "Quad" when it refers to its caller in a message back.
 - The sim decides fairness. Agents judge clarity and fun. Ten agent games can't tell 55/45 from 50/50, and a bot sweep can't tell if a card is boring.
 - Don't change a game's rules or cards to fix a sweep result without the user's go-ahead when a set is already printed. Report the flag and the lever instead.
 

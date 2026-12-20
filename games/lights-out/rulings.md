@@ -20,3 +20,4 @@ Calls the engine makes where the printed v0.6 rules are silent or ambiguous. Rev
 16. A qualifying tie rerolls both players.
 17. Season mode isn't modeled. The engine plays one race.
 18. A Strategy Call reorder erases what the opponent knew about the top of Race Control, because the order they knew is gone.
+19. Lift and Coast can't be played once the move is used this turn. Played first, it blocks the move.
