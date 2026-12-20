@@ -84,7 +84,7 @@
 <!-- PAGE 1: RULES -->
 <section class="page rules">
   <h1>LIGHTS <span>OUT!</span></h1>
-  <div class="tagline">An F1 battle card game · 2 players · 15–20 minutes · v0.6</div>
+  <div class="tagline">An F1 battle card game · 2 players · 15–20 minutes · v<span id="version"></span></div>
   <div class="cols">
     <h2>You need</h2>
     <p>The cards and Race Board, one 6-sided die, a coin for the <b>gap token</b>, a paperclip per player for the <b>battery</b> (⚡), and pennies for <b>wear counters</b>.</p>
@@ -181,89 +181,18 @@
 
 <div id="sheets"></div>
 
+<script src="cards.js"></script>
 <script>
 const ORANGE = '#ff8000';
-const TEAM = { McLaren: { frame: ORANGE, bg: '#fff1e3' } };
-
-const drivers = [
-  {
-    name: 'Lando Norris', num: '4', team: 'McLaren', flag: '🇬🇧',
-    ability: ['Pole Sitter', 'In qualifying, roll 2 dice and keep the higher one.'],
-    moves: [
-      { cost: '⚡⚡', name: 'Purple Sector', dmg: 'Pull 2', text: 'Then draw a Pit Wall card.' },
-      { cost: '⚡⚡⚡', name: 'Late Lunge', dmg: 'Overtake', text: 'Then roll. On a 1 you lock up: take 2 wear counters.' },
-    ],
-    strong: 'FAST', weak: 'WET',
-  },
-  {
-    name: 'Oscar Piastri', num: '81', team: 'McLaren', flag: '🇦🇺',
-    ability: ['Ice Cold', 'When a Mistake card makes you roll, roll 2 dice and keep the higher one.'],
-    moves: [
-      { cost: '⚡⚡', name: 'Undercut', dmg: 'Pull 3', text: 'Only on a turn you pitted.' },
-      { cost: '⚡⚡⚡', name: 'Switchback', dmg: 'Overtake', text: 'Fake one way, pass the other.' },
-    ],
-    strong: 'STREET', weak: 'WET',
-  },
-];
-
-const tracks = [
-  {
-    name: 'Silverstone', gp: 'British Grand Prix', flag: '🇬🇧', chips: ['FAST', 'DAY'],
-    laps: 8, pit: 4, range: 3,
-    rule: '<b>British weather:</b> shuffle the extra Rain! card into Race Control.',
-    flavor: 'Flat out through Maggotts and Becketts. Bring a raincoat.',
-  },
-  {
-    name: 'Melbourne', gp: 'Australian Grand Prix', flag: '🇦🇺', chips: ['STREET', 'DAY'],
-    laps: 8, pit: 3, range: 2,
-    rule: '<b>Walls everywhere:</b> shuffle the extra Safety Car card into Race Control.',
-    flavor: 'Albert Park, around the lake. The season starts here.',
-  },
-];
-
-const tires = [
-  { name: 'Soft', color: '#d62828', bg: '#fdeaea', life: 3, text: '<b>Fast!</b> Boost pulls 2. Wears out quick.' },
-  { name: 'Medium', color: '#f2c200', bg: '#fff8dc', life: 5, text: 'The all-rounder. No bonus, no worries.' },
-  { name: 'Hard', color: '#9a9a9a', bg: '#f4f4f4', life: 7, text: 'Lasts almost the whole race.' },
-  { name: 'Intermediate', color: '#2a9d3f', bg: '#e8f6eb', life: 5, text: 'For the rain. WET track: Boost pulls 2. DRY track: take 2 wear counters a turn.' },
-];
-
-const raceControl = [
-  { n: 3, flag: '🟢', name: 'Green Flag', text: 'Clean racing. Nothing happens this lap.' },
-  { n: 1, flag: '🚨', name: 'Safety Car', text: 'Bunch up! Lead bigger than 3? Move the token to the leader\'s 3. Pit stops cost only 1 this lap.' },
-  { n: 1, flag: '🚨', name: 'Safety Car', extra: 'Melbourne', text: 'Bunch up! Lead bigger than 3? Move the token to the leader\'s 3. Pit stops cost only 1 this lap.' },
-  { n: 1, flag: '🟨', name: 'Virtual Safety Car', text: 'Everyone slows down. No Pulls or Overtakes this lap (you can still pit, charge and play other cards). Pit stops cost 2 less.' },
-  { n: 1, flag: '🌧️', name: 'Rain!', text: 'The track is WET until Sun\'s Out flips. Dry tires take 2 wear counters a turn. Time for Inters?' },
-  { n: 1, flag: '🌧️', name: 'Rain!', extra: 'Silverstone', text: 'The track is WET until Sun\'s Out flips. Dry tires take 2 wear counters a turn. Time for Inters?' },
-  { n: 1, flag: '☀️', name: 'Sun\'s Out', text: 'The track is DRY again. Inters take 2 wear counters a turn. Already dry? Nothing happens.' },
-  { n: 1, flag: '🟡', name: 'Yellow Flag', text: 'Waved yellows. No Overtakes this lap.' },
-  { n: 1, flag: '🔵', name: 'Backmarkers', text: 'Traffic ahead! The leader\'s Pulls are 1 less this lap.' },
-  { n: 1, flag: '💨', name: 'Slipstream', text: 'The chaser tucks into the tow: +1⚡.' },
-  { n: 1, flag: '💥', name: 'Lock-Up', mistake: true, text: 'Both drivers roll. On a 1 or 2 you lock up: take 1 wear counter and move the token 1 toward your opponent.' },
-  { n: 1, flag: '⚠️', name: 'Track Limits', mistake: true, text: 'Both drivers roll. On a 1, 5-second penalty: move the token 2 toward your opponent.' },
-  { n: 1, flag: '🛞', name: 'Debris', text: 'Both drivers roll. On a 1, puncture! You must pit on your turn this lap.' },
-  { n: 1, flag: '🟥', name: 'Red Flag', text: 'Race stopped! Both drivers fit any tire for free and clear all wear. Lead bigger than 3? Move the token to the leader\'s 3.' },
-];
-
-const pitWall = [
-  { n: 3, name: 'Defend', when: 'Opponent\'s turn', text: 'When your opponent says "Overtake!", pay 2⚡: their Overtake fails. They get their ⚡ back.' },
-  { n: 2, name: 'Fast Pit Stop', when: 'When you pit', text: 'A 1.9-second stop! Your pit stop costs 2 less. One per stop. Not during a Safety Car or VSC.' },
-  { n: 2, name: 'Overtake Mode', when: 'Your turn', text: 'Chasing and inside the Overtake Range? +2⚡ (max 4).' },
-  { n: 2, name: 'Fastest Lap', when: 'Your turn', text: 'Pull 2. Take 1 wear counter.' },
-  { n: 2, name: 'Tire Management', when: 'Your turn', text: 'Remove 2 wear counters.' },
-  { n: 2, name: 'Lift and Coast', when: 'Your turn', text: '+2⚡ (max 4) and remove 1 wear counter. <b>You can\'t use a move this turn.</b>' },
-  { n: 2, name: 'Race Engineer', when: 'Your turn', text: 'Draw 2 Pit Wall cards.' },
-  { n: 1, name: 'Strategy Call', when: 'Your turn', text: 'Look at the top 3 Race Control cards. Put them back in any order.' },
-  { n: 1, name: 'Perfect Start', when: 'Your turn', text: 'Lights out and away! Lap 1: Pull 2. Any other lap: Pull 1.' },
-  { n: 1, name: 'Late Braking', when: 'Your turn', text: 'Your Overtake move costs 1⚡ less this turn.' },
-];
-
+const { teams: TEAM, drivers, tracks, tires, raceControl, pitWall, version } = window.CARDS;
+document.getElementById('version').textContent = version;
+document.title = 'Lights Out! v' + version;
 
 function driverCard(d) {
   const t = TEAM[d.team];
   const moves = d.moves.map(m => `
     <div class="move">
-      <div class="row"><span class="cost">${m.cost}</span><span class="mname">${m.name}</span><span class="dmg">${m.dmg}</span></div>
+      <div class="row"><span class="cost">${'⚡'.repeat(m.cost)}</span><span class="mname">${m.name}</span><span class="dmg">${m.kind === 'pull' ? 'Pull ' + m.amount : 'Overtake'}</span></div>
       <div class="mtext">${m.text}</div>
     </div>`).join('');
   return `<div class="card" style="--frame:${t.frame};--bg:${t.bg}">
@@ -271,7 +200,7 @@ function driverCard(d) {
     <div class="top"><span class="name">${d.name}</span><span class="num">#${d.num}</span></div>
     <div class="sub">${d.team} · ${d.flag} · 2026</div>
     <div class="art"><span class="ghost">${d.num}</span><span class="hint">draw your driver here</span></div>
-    <div class="ability"><b>Ability · ${d.ability[0]}</b><br>${d.ability[1]}</div>
+    <div class="ability"><b>Ability · ${d.ability.name}</b><br>${d.ability.text}</div>
     ${moves}
     <div class="foot"><span>Strong: ${d.strong}</span><span>Weak: ${d.weak}</span></div>
     <div class="battery"><span>⚡</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
@@ -367,15 +296,22 @@ function refCard() {
 
 const expand = list => list.flatMap(c => Array(c.n || 1).fill(c));
 
+// Print only some cards: lights-out.html#only=norris,silverstone (card ids; no rules page or board)
+const only = new URLSearchParams(location.hash.slice(1)).get('only');
+const wanted = only ? only.split(',') : null;
+const pick = list => wanted ? list.filter(c => wanted.includes(c.id)) : list;
+
 const cards = [
-  ...drivers.map(driverCard),
-  ...tracks.map(trackCard),
-  ...tires.flatMap(t => [tireCard(t), tireCard(t)]),
-  ...expand(raceControl).map(rcCard),
-  ...expand(pitWall).map(pitCard),
-  refCard(), refCard(),
-  blankDriver(), blankDriver(), blankDriver(),
-  blankPit(), blankPit(), blankPit(),
+  ...pick(drivers).map(driverCard),
+  ...pick(tracks).map(trackCard),
+  ...pick(tires).flatMap(t => [tireCard(t), tireCard(t)]),
+  ...expand(pick(raceControl)).map(rcCard),
+  ...expand(pick(pitWall)).map(pitCard),
+  ...(wanted ? [] : [
+    refCard(), refCard(),
+    blankDriver(), blankDriver(), blankDriver(),
+    blankPit(), blankPit(), blankPit(),
+  ]),
 ];
 
 const sheets = [];
@@ -396,6 +332,18 @@ strip.innerHTML = s;
 const laps = document.getElementById('laps');
 for (let n = 1; n <= 8; n++) laps.innerHTML += `<div>${n}</div>`;
 laps.innerHTML += '<div>🏁</div>';
+
+// Mark anything that doesn't fit its page or card with a red OVERFLOW flag
+function flagOverflow() {
+  document.querySelectorAll('.page, .card').forEach(el => {
+    if (el.scrollHeight <= el.clientHeight + 1) return;
+    el.style.position = 'relative';
+    el.style.outline = '2mm solid red';
+    el.insertAdjacentHTML('beforeend', '<div style="position:absolute;top:0;left:0;background:red;color:#fff;font:bold 9pt sans-serif;padding:1mm">OVERFLOW</div>');
+  });
+}
+if (wanted) document.querySelectorAll('section.page').forEach(s => s.remove());
+flagOverflow();
 </script>
 </body>
 </html>
