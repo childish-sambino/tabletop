@@ -71,8 +71,8 @@ def md_pdf(md, out=None):
     build.mkdir(parents=True, exist_ok=True)
     html = build / f"{md.stem}.html"
     r = subprocess.run(
-        ["pandoc", str(md), "-s", "--embed-resources", "-c", str(ROOT / "tabletop" / "doc.css"),
-         "--metadata", f"title={first}", "-o", str(html)],
+        ["pandoc", str(md), "-f", "gfm", "-s", "--embed-resources", "-c", str(ROOT / "tabletop" / "doc.css"),
+         "--metadata", f"pagetitle={first}", "-o", str(html)],
         capture_output=True, text=True,
     )
     if r.returncode != 0:
