@@ -56,7 +56,7 @@ _JS_DATA = re.compile(r"^\s*window\.CARDS\s*=\s*(.*);\s*$", re.DOTALL)
 
 def load_js_data(path):
     """Read a cards.js file: `window.CARDS = <strict JSON>;`."""
-    text = open(path, encoding="utf-8").read()
+    text = Path(path).read_text(encoding="utf-8")
     m = _JS_DATA.match(text)
     if not m:
         raise ValueError(f"{path}: expected 'window.CARDS = <json>;'")
@@ -97,7 +97,8 @@ class _Markdown(HTMLParser):
                 self.lines.append(indent + "   " + p)
             else:
                 self.lines.append(p)
-                self.lines.append("")
+                if p is parts[-1]:
+                    self.lines.append("")
             first = False
         self.marker = None
 
@@ -183,6 +184,11 @@ def new_rng(seed):
 def play_game(game, options, sides, bots, seed, logging=False):
     """Play a game to the end with one bot per seat and return the final state."""
     state = game.setup(options, sides, seed, logging=logging)
+    return play_state(game, state, bots)
+
+
+def play_state(game, state, bots):
+    """Finish a game from any state. Forced single choices are taken without asking a bot."""
     while True:
         seat = game.to_act(state)
         if seat is None:
@@ -192,9 +198,8 @@ def play_game(game, options, sides, bots, seed, logging=False):
         if len(legal) == 1:
             game.apply(state, legal[0])
             continue
-        snapshot = state
 
-        def sample(rng, snapshot=snapshot, seat=seat):
+        def sample(rng, snapshot=state, seat=seat):
             return game.determinize(snapshot, seat, rng)
 
         choice = bots[seat].choose(game.view(state, seat), legal, sample)
