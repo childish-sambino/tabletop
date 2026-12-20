@@ -19,8 +19,8 @@ Add `--only KEY` for one matchup, `--data PATH` to try a changed `cards.js` with
 | --- | --- | --- |
 | Cell (one matchup) | WARN outside 47.5-52.5%, FAIL outside 45-55% for 2 players | At N=2000 a cell's 95% interval is about +-2.2 points. The FAIL edge is more than 4 standard errors from 50%, so a FAIL is real. |
 | Minimum cell games | 1000 | Under that a cell is LOW-N and never PASS. |
-| Side (each driver or faction overall) | FAIL outside 47-53% | Pooled over many cells, so a tighter band is safe. |
-| Seat | FAIL outside 48-52% | In a symmetric game, a seat edge means an engine bug (or a real first-player advantage). |
+| Side (each driver or faction overall) | outside 47-53%: FAIL only if the whole 95% interval is outside the band and there are at least 1000 games, otherwise WARN | Pooled over many cells, so a tighter band is safe. A point estimate alone isn't enough: at 2000 games a fair game lands outside 47-53% about 7% of the time. |
+| Seat | outside 48-52%: FAIL only if the whole 95% interval is outside the band and there are at least 1000 games, otherwise WARN | In a symmetric game a real seat edge is either an engine bug or a genuine first-player advantage. At 2000 games a fair game falls outside 48-52% about 7% of the time, and at 500 about 21%, so a WARN at those sizes is a cue to run more games. |
 | Skill vs random | WARN under 75% | A heuristic that can't beat random means the bot or the engine is wrong, or the game is all luck. |
 | Skill band, strong bot vs weak | WARN outside 55-80% | Skill should pay, but a kid can still win. Above 80% the game is solved by a good player. |
 | Metric bands | per game, WARN only | Luck and shape gauges (see below). |
@@ -31,8 +31,8 @@ For a game with N players the expected win rate is 1/N and the bands scale with 
 ## Reading a report
 
 1. Matchups: the first side's win rate and 95% interval per matchup. Look for any FAIL, and for one side that's WARN in many cells.
-2. Sides overall, then seats. Seats are the engine sanity check: for a symmetric game a seat FAIL points at a bug before it points at the rules.
-3. Bots: the skill checks. `mc8,heuristic` at 55-80% is healthy. Close to 50% means the Monte Carlo bot adds nothing (the game is mostly luck, or the rollout is too noisy).
+2. Sides overall, then seats. Seats are the engine sanity check: for a symmetric game a seat FAIL, which needs enough games to clear the noise, points at a bug or a first-player edge. A seat WARN means run more games (a bigger `--n`, or a mirror run of the same bot) before acting on it.
+3. Bots: the skill checks, graded by bot strength (random, then the game's own bot, then `mc<K>`), whatever order you list them in. `mc8,heuristic` at 55-80% is healthy. Close to 50% means the Monte Carlo bot adds nothing (the game is mostly luck, or the rollout is too noisy).
 4. Metrics per option value (per track): Lights Out uses pole win rate as its luck gauge (the qualifying winner winning should be at most 60%), lead changes (at least 1.5), comebacks (25-50% of races won by someone who trailed at halfway), and close finishes (at least 40% within 2 steps). Pick gauges like these for a new game.
 5. Card play rates, and the final FAIL and WARN counts.
 

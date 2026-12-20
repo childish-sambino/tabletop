@@ -154,6 +154,26 @@ def _verdict(rate, n, th, expected):
     return "PASS"
 
 
+def _band_verdict(w, n, lo, hi, th):
+    """PASS inside the band. Outside it, FAIL only if the whole 95% interval is outside and there are enough games."""
+    rate = w / n if n else 0.0
+    if lo <= rate <= hi:
+        return "PASS"
+    ci_lo, ci_hi = wilson(w, n)
+    if n >= th["min_cell_n"] and (ci_lo > hi or ci_hi < lo):
+        return "FAIL"
+    return "WARN"
+
+
+def _strength(name):
+    """Bots from weakest to strongest: random, then a game's own bot, then Monte Carlo (more rollouts is stronger)."""
+    if name == "random":
+        return 0.0
+    if name.startswith("mc"):
+        return 2.0 + (int(name[2:]) / 1000 if name[2:].isdigit() else 0.0)
+    return 1.0
+
+
 def analyze(module, game, matchups, cells, bot_names, th):
     players = len(matchups[0]["sides"])
     expected = 1 / players
@@ -191,23 +211,23 @@ def analyze(module, game, matchups, cells, bot_names, th):
     for s, (w, n) in side_tot.items():
         rate = w / n
         lo, hi = (expected * x for x in th["side_fail"])
-        v = "FAIL" if rate < lo or rate > hi else "PASS"
+        v = _band_verdict(w, n, lo, hi, th)
         count(v)
         res["sides"][s] = {"n": n, "wins": w, "rate": rate, "ci": wilson(w, n), "verdict": v}
     total = pooled["games"]
     for seat, w in enumerate(pooled["seat_wins"]):
         rate = w / total
         lo, hi = (expected * x for x in th["seat_fail"])
-        v = "FAIL" if rate < lo or rate > hi else "PASS"
+        v = _band_verdict(w, total, lo, hi, th)
         count(v)
         res["seats"].append({"seat": seat, "n": total, "wins": w, "rate": rate, "ci": wilson(w, total), "verdict": v})
     if len(set(bot_names)) > 1:
         for i, name in enumerate(bot_names):
             w = pooled["bot_wins"][i]
             res["bots"].append({"bot": name, "n": total, "wins": w, "rate": w / total, "ci": wilson(w, total)})
-        a, b = res["bots"][0], res["bots"][1]
+        a, b = sorted(res["bots"][:2], key=lambda x: -_strength(x["bot"]))  # a is the stronger bot, however they were listed
         if "random" in bot_names:
-            strong = a if b["bot"] == "random" else b
+            strong = a
             ok = strong["rate"] >= th["skill_vs_random_min"]
             res["skill"] = {"kind": "vs random", "bot": strong["bot"], "rate": strong["rate"],
                             "ok": ok, "need": f">= {th['skill_vs_random_min']:.0%}"}

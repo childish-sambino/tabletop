@@ -1,6 +1,6 @@
 import unittest
 
-from tabletop.balance import sweep, wilson
+from tabletop.balance import DEFAULTS, _band_verdict, _strength, analyze, sweep, wilson
 
 
 class BalanceTests(unittest.TestCase):
@@ -8,6 +8,25 @@ class BalanceTests(unittest.TestCase):
         lo, hi = wilson(50, 100)
         self.assertAlmostEqual(lo, 0.404, places=3)
         self.assertAlmostEqual(hi, 0.596, places=3)
+
+    def test_a_seat_or_side_fails_only_when_the_interval_clears_the_band(self):
+        lo, hi = 0.48, 0.52
+        th = DEFAULTS
+        self.assertEqual(_band_verdict(1000, 2000, lo, hi, th), "PASS")
+        self.assertEqual(_band_verdict(940, 2000, lo, hi, th), "WARN", "47% of 2000 is inside the noise of a fair game")
+        self.assertEqual(_band_verdict(235, 500, lo, hi, th), "WARN", "too few games to fail")
+        self.assertEqual(_band_verdict(4400, 10000, lo, hi, th), "FAIL", "44% of 10000 is a real seat edge")
+
+    def test_the_skill_check_follows_bot_strength_not_the_order_given(self):
+        self.assertLess(_strength("random"), _strength("heuristic"))
+        self.assertLess(_strength("heuristic"), _strength("mc8"))
+        self.assertLess(_strength("mc4"), _strength("mc8"))
+        for bots in (["mc8", "heuristic"], ["heuristic", "mc8"]):
+            cells = {"k": {"games": 100, "wins": {"a": 50, "b": 50}, "seat_wins": [50, 50], "bot_wins": [60, 40] if bots[0] == "mc8" else [40, 60],
+                           "metrics": {}}}
+            r = analyze(None, None, [{"key": "k", "sides": ["a", "b"], "options": {}}], cells, bots, DEFAULTS)
+            self.assertEqual(r["skill"]["bot"], "mc8")
+            self.assertAlmostEqual(r["skill"]["rate"], 0.6)
 
     def test_a_small_sweep_fills_every_cell_and_metric(self):
         report, r = sweep("lights-out", ["heuristic", "heuristic"], n=40, seed=3, jobs=1)
