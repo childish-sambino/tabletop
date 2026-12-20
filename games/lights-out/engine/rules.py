@@ -882,8 +882,9 @@ class Game:
             self._log(state, text + f" Token from {before} to {self.tok(state)}.", at=at)
             return
         opp = state["players"][1 - seat]
+        # Announced every time, so the log never shows whether the defender can answer.
+        self._log(state, f'{self.name(state, seat)} says "Overtake!" with {m["name"]} for {cost}⚡.')
         if "defend" in opp["hand"] and opp["battery"] >= 2:
-            self._log(state, f'{self.name(state, seat)} says "Overtake!" with {m["name"]} for {cost}⚡.')
             state["phase"] = "defend"
             state["actor"] = 1 - seat
             state["pending"] = {"attacker": seat, "move": mid, "cost": cost}
@@ -923,7 +924,8 @@ class Game:
             state["actor"] = attacker
             state["pending"] = None
         else:
-            self._log(state, f"{self.name(state, defender)} lets it go.")
+            # Private: only the defender sees that a decision was made.
+            self._log(state, f"{self.name(state, defender)} lets it go.", to=defender)
             self._finish_overtake(state, attacker, mid, cost)
 
     def _do_strategy_order(self, state, a):
@@ -1006,6 +1008,9 @@ class Game:
     def determinize(self, state, seat, rng):
         s = copy.deepcopy(state)
         known = s["rc_known"][seat]
+        pend = s["pending"]
+        if s["phase"] == "strategy_order" and pend["seat"] == seat:
+            known = max(known, len(pend["peek"]))  # the peeked cards are the top of the deck
         rest = s["rc"][known:]
         rng.shuffle(rest)
         s["rc"][known:] = rest
@@ -1015,6 +1020,11 @@ class Game:
         rng.shuffle(pool)
         s["players"][opp]["hand"] = pool[:size]
         s["pw"] = pool[size:]
+        o = s["players"][opp]
+        if s["phase"] == "setup_tire" and o["tire"]:
+            # Starting tires are secret until both are picked, so no sample may keep the real one.
+            o["tire"] = rng.choice([t for t in DRY if t in self.tires])
+            o["compounds"] = [o["tire"]]
         s["rng"] = new_rng(rng.randrange(2 ** 40))
         s["logging"] = False
         s["log"] = []

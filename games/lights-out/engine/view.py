@@ -17,15 +17,16 @@ def build_view(g, state, seat, choices=False):
     players = []
     for s, p in enumerate(state["players"]):
         tire = p["tire"]
+        compounds = list(p["compounds"])
         if s != seat and state["phase"] == "setup_tire":
-            tire = None  # starting tires are secret until both are picked
+            tire, compounds = None, []  # starting tires are secret until both are picked
         players.append({
             "seat": s, "name": g.name(state, s), "driver": p["driver"],
             "driver_name": g.drivers[p["driver"]]["name"],
             "tire": tire, "tire_name": g.tires[tire]["name"] if tire else None,
             "life": g.tires[tire]["life"] if tire else None,
             "wear": p["wear"], "battery": p["battery"], "hand_size": len(p["hand"]),
-            "compounds": list(p["compounds"]), "worn": p["worn"], "punctured": p["punctured"],
+            "compounds": compounds, "worn": p["worn"], "punctured": p["punctured"],
         })
     me = state["players"][seat]
     rc = g.rc[state["rc_current"]] if state["rc_current"] else None
@@ -84,7 +85,7 @@ def build_view(g, state, seat, choices=False):
 _PHASES = {
     "setup_tire": "choosing a starting tire", "pit": "deciding on a pit stop", "draw": "drawing",
     "main": "playing cards and a move", "strategy_order": "ordering Race Control cards",
-    "defend": "deciding whether to Defend", "discard": "discarding down to 5 cards",
+"discard": "discarding down to 5 cards",
     "red_flag_tire": "choosing a Red Flag tire", "over": "game over",
 }
 
@@ -161,7 +162,9 @@ def render_view(v):
     elif v["phase"] == "over":
         lines.append("The race is over.")
     else:
-        lines.append(f"Waiting on Player {v['to_act'] + 1} ({_PHASES.get(v['phase'], v['phase'])}).")
+        # A pending Defend is not named: its being asked at all would show the defender holds one.
+        what = "" if v["phase"] == "defend" else f" ({_PHASES.get(v['phase'], v['phase'])})"
+        lines.append(f"Waiting on Player {v['to_act'] + 1}{what}.")
     return "\n".join(lines) + "\n"
 
 

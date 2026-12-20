@@ -95,11 +95,40 @@ class HiddenInfoTests(unittest.TestCase):
         self.assertNotIn("Debris", GAME.render_view(GAME.view(s, 1)))
         self.assertIn("Debris", GAME.render_view(GAME.view(s, 0)))
 
+    def test_a_declined_defend_looks_the_same_to_the_attacker_as_having_no_defend(self):
+        def overtake(defender_hand):
+            s = make(leader=1, lead=2, logging=True)
+            s["players"][0].update(battery=4, hand=["overtake_mode"])
+            s["players"][1].update(battery=3, hand=defender_hand)
+            s["rng"]["forced"] = [3]
+            s["phase"] = "main"
+            act(s, "move Late Lunge")
+            return s
+
+        armed, bare = overtake(["defend"]), overtake(["fastest_lap"])
+        self.assertEqual(armed["phase"], "defend")
+        self.assertEqual(bare["phase"], "main")
+        seen = GAME.render_view(GAME.view(armed, 0))
+        self.assertNotIn("Defend", seen)
+        self.assertNotIn("lets it go", seen)
+        act(armed, "let it go")
+        for seat_state in (armed, bare):
+            self.assertEqual(GAME.view(seat_state, 0)["events"], GAME.view(bare, 0)["events"])
+        self.assertEqual(GAME.render_view(GAME.view(armed, 0)), GAME.render_view(GAME.view(bare, 0)))
+        self.assertIn("lets it go", " ".join(GAME.view(armed, 1)["events"]), "the defender still sees their own decision")
+
     def test_starting_tires_stay_secret_until_both_are_picked(self):
         s = GAME.setup({"track": "silverstone"}, ["norris", "piastri"], 3, logging=True)
         GAME.apply(s, {"type": "tire", "tire": "soft"})
         v = GAME.view(s, 1, choices=True)
         self.assertIsNone(v["players"][0]["tire"])
+        self.assertEqual(v["players"][0]["compounds"], [])
+        for i in range(20):
+            d = GAME.determinize(s, 1, random.Random(i))
+            self.assertIn(d["players"][0]["tire"], ("soft", "medium", "hard"))
+            self.assertEqual(d["players"][0]["compounds"], [d["players"][0]["tire"]])
+        self.assertTrue({GAME.determinize(s, 1, random.Random(i))["players"][0]["tire"] for i in range(20)} - {"soft"},
+                        "a sample must not always keep the real tire")
         text = GAME.render_view(v)
         self.assertIn("tire not shown yet", text)
         self.assertNotIn("Lando starts on", text)
@@ -129,6 +158,20 @@ class DeterminizeTests(unittest.TestCase):
             differs |= d["players"][1]["hand"] != s["players"][1]["hand"]
         self.assertTrue(differs)
         self.assertEqual(s["players"][1]["hand"], ["late_braking", "overtake_mode", "race_engineer"], "the original is untouched")
+
+    def test_determinize_during_your_own_strategy_order_keeps_the_peeked_cards_in_the_deck(self):
+        s = make(logging=True)
+        s["players"][0]["hand"] = ["strategy_call"]
+        s["rc"] = ["red_flag", "debris", "vsc"] + s["rc"]
+        s["rc_known"] = [0, 0]
+        s["phase"] = "main"
+        act(s, "play Strategy Call")
+        self.assertEqual(s["phase"], "strategy_order")
+        for i in range(30):
+            d = GAME.determinize(s, 0, random.Random(i))
+            self.assertEqual(d["rc"][:3], s["rc"][:3])
+            GAME.apply(d, GAME.legal_actions(d)[-1])  # writes the chosen order over the top three cards
+            self.assertEqual(sorted(d["rc"]), sorted(s["rc"]), "the deck is still a permutation of the original")
 
 
 class RefereeTests(unittest.TestCase):
