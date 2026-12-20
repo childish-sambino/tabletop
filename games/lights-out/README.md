@@ -10,6 +10,10 @@ A Pokémon-style F1 card game for the kids. `lights-out.html` is the single sour
 - Roster: the 2026 grid, plus legends (Senna, Schumacher, etc.) and recent drivers (Yuki Tsunoda, Daniel Ricciardo).
 - Card art boxes are left blank so the kids can draw drivers and helmets.
 
+## Rules version
+
+The HTML is at v0.6, tuned over 10 simulated kid-vs-adult playtest races. A set printed at v0.1 can be brought up to date with the pencil changes in `pencil-edits.md` and a reprinted rules page.
+
 ## Printing
 
 Print the PDF on US Letter at 100% scale (no "fit to page"). Cards are 63×88 mm, the same size as Pokémon cards, so they fit Pokémon sleeves. Sleeve each one with an old Pokémon card behind it for stiffness.
