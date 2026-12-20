@@ -11,6 +11,8 @@ python3 -m tabletop sweep <game> --bots mc8,heuristic --n 1000
 python3 -m tabletop sweep <game> --bots mc8,mc8 --n 1000
 ```
 
+A sweep runs on every core by default (`--jobs N` sets fewer), and a Monte Carlo sweep takes about 10 to 20 minutes, which ran a laptop's fans hard on battery. Before starting a full one, say how long it will take, and offer `--jobs 2` or so for running it quieter when the user is off power (it takes proportionally longer). The heuristic sweeps finish in seconds.
+
 Add `--only KEY` for one matchup, `--data PATH` to try a changed `cards.js` without editing it, and `--jobs N`. Each run also writes JSON to `tmp/balance/`. Bots are `random`, `heuristic` (the game's own), and `mc<K>` (flat Monte Carlo with K determinized rollouts per action, playing out with the heuristic). A matchup is played over every seat rotation, and with two different bots over every bot rotation too, so seat and bot assignment cancel out.
 
 ## The bars
