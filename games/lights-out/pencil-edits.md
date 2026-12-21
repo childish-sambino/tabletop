@@ -61,3 +61,7 @@ No changes: Overtake Mode (2), Fastest Lap (2), Tire Management (2), Strategy Ca
 ## Blank cards
 
 No changes.
+
+## Night tracks (new cards)
+
+Print the four new cards with `python3 -m tabletop pdf lights-out --only "lusail,las_vegas,track_limits@Lusail,slipstream@Las Vegas"`: the Lusail and Las Vegas Track cards and their extra Race Control cards (Track Limits for Lusail, Slipstream for Las Vegas). The only edit to an already printed card is on the rules page: under Season mode, change "Race both tracks." to "Race every track."

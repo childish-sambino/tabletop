@@ -2,6 +2,23 @@
 
 Newest first. See `skills/tabletop/balance.md` for the bars and how to read a report.
 
+## Night tracks: Lusail and Las Vegas (2026-12-21)
+
+Rules v0.6 unchanged. Two tracks added as data only, each with one extra Race Control card that already exists: Lusail (FAST, NIGHT, pit 4, range 3, extra Track Limits) and Las Vegas (STREET, NIGHT, pit 3, range 3, extra Slipstream). NIGHT matches no driver's Strong or Weak, so it's only a label. Seed 1.
+
+```sh
+python3 -m tabletop sweep lights-out --bots heuristic,heuristic --n 2000
+python3 -m tabletop sweep lights-out --bots mc8,mc8 --n 1000 --only lusail
+python3 -m tabletop sweep lights-out --bots mc8,mc8 --n 1000 --only las_vegas
+```
+
+| Track | heuristic, Norris | mc8, Norris | mc8 seats (P1/P2) | mc8 lead changes | mc8 close finishes |
+| --- | --- | --- | --- | --- | --- |
+| Lusail | 48.0% PASS | 50.0% [46.9, 53.1] PASS | 50.4 / 49.6 | 4.9 | 47.8% |
+| Las Vegas | 46.8% WARN | 47.7% [44.6, 50.8] PASS | 48.1 / 51.9 | 4.4 | 49.8% |
+
+0 FAIL in every run. Las Vegas leans Piastri (Strong: STREET) for the heuristic the way Melbourne does, and the mc8 interval includes 50%. Both new tracks miss the 40% close-finish gauge for the heuristic (37.1% and 38.7%), as Silverstone already did, and pass it under mc8. The only mc8 WARN on each track is Defend's play rate, the dead card noted in the baseline. Each mc8 run took about 18 minutes.
+
 ## v0.6 baseline (2026-12-20)
 
 Rules version 0.6 as printed, no rule or card changes. Seed 1. Run from the repo root:

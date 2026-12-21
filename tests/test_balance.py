@@ -1,6 +1,7 @@
 import unittest
 
 from tabletop.balance import DEFAULTS, _band_verdict, _strength, analyze, sweep, wilson
+from tabletop.core import load_js_data
 
 
 class BalanceTests(unittest.TestCase):
@@ -30,12 +31,13 @@ class BalanceTests(unittest.TestCase):
 
     def test_a_small_sweep_fills_every_cell_and_metric(self):
         report, r = sweep("lights-out", ["heuristic", "heuristic"], n=40, seed=3, jobs=1)
-        self.assertEqual(len(r["matchups"]), 2)
+        tracks = [t["id"] for t in load_js_data("games/lights-out/cards.js")["tracks"]]
+        self.assertEqual(len(r["matchups"]), len(tracks))
         for m in r["matchups"]:
             self.assertEqual(m["n"], 40)
             self.assertEqual(m["verdict"], "LOW-N")
-        for opt in ("track=silverstone", "track=melbourne"):
-            means = r["options"][opt]["means"]
+        for t in tracks:
+            means = r["options"][f"track={t}"]["means"]
             for k in ("pole_won", "lead_changes", "comeback", "final_margin", "close_finish", "penalties", "overtakes", "defends"):
                 self.assertIn(k, means)
         self.assertEqual(len(r["play_rates"]), 10)

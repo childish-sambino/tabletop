@@ -100,6 +100,36 @@ window.CARDS = {
       "range": 2,
       "rule": "<b>Walls everywhere:</b> shuffle the extra Safety Car card into Race Control.",
       "flavor": "Albert Park, around the lake. The season starts here."
+    },
+    {
+      "id": "lusail",
+      "name": "Lusail",
+      "gp": "Qatar Grand Prix",
+      "flag": "🇶🇦",
+      "chips": [
+        "FAST",
+        "NIGHT"
+      ],
+      "laps": 8,
+      "pit": 4,
+      "range": 3,
+      "rule": "<b>Kerbs that bite:</b> shuffle the extra Track Limits card into Race Control.",
+      "flavor": "Under the floodlights in the desert. Run wide and the stewards will see it."
+    },
+    {
+      "id": "las_vegas",
+      "name": "Las Vegas",
+      "gp": "Las Vegas Grand Prix",
+      "flag": "🇺🇸",
+      "chips": [
+        "STREET",
+        "NIGHT"
+      ],
+      "laps": 8,
+      "pit": 3,
+      "range": 3,
+      "rule": "<b>The Strip:</b> shuffle the extra Slipstream card into Race Control.",
+      "flavor": "Midnight on the Strip, flat out past the casinos."
     }
   ],
   "tires": [
@@ -210,6 +240,14 @@ window.CARDS = {
       "text": "The chaser tucks into the tow: +1⚡."
     },
     {
+      "id": "slipstream",
+      "n": 1,
+      "flag": "💨",
+      "name": "Slipstream",
+      "text": "The chaser tucks into the tow: +1⚡.",
+      "extra": "Las Vegas"
+    },
+    {
       "id": "lock_up",
       "n": 1,
       "flag": "💥",
@@ -224,6 +262,15 @@ window.CARDS = {
       "name": "Track Limits",
       "text": "Both drivers roll. On a 1, 5-second penalty: move the token 2 toward your opponent.",
       "mistake": true
+    },
+    {
+      "id": "track_limits",
+      "n": 1,
+      "flag": "⚠️",
+      "name": "Track Limits",
+      "text": "Both drivers roll. On a 1, 5-second penalty: move the token 2 toward your opponent.",
+      "mistake": true,
+      "extra": "Lusail"
     },
     {
       "id": "debris",

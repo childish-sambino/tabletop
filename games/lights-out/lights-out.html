@@ -158,7 +158,7 @@
     </ul>
 
     <h2>Season mode</h2>
-    <p>Race both tracks. The winner scores 25 points, second scores 18. Most points is <b>World Champion</b>. 🏆</p>
+    <p>Race every track. The winner scores 25 points, second scores 18. Most points is <b>World Champion</b>. 🏆</p>
   </div>
 </section>
 
@@ -222,7 +222,8 @@ function blankDriver() {
 }
 
 function trackCard(t) {
-  return `<div class="card" style="--frame:#1f6f4a;--bg:#eaf5ee">
+  const night = t.chips.includes('NIGHT');
+  return `<div class="card" style="${night ? '--frame:#1c2a55;--bg:#e4e8f6' : '--frame:#1f6f4a;--bg:#eaf5ee'}">
     <div class="kind">Track</div>
     <div class="top"><span class="name">${t.name}</span><span class="num" style="font-size:14pt">${t.flag}</span></div>
     <div class="sub">${t.gp}</div>
@@ -299,7 +300,8 @@ const expand = list => list.flatMap(c => Array(c.n || 1).fill(c));
 // Print only some cards: lights-out.html#only=norris,silverstone (card ids; no rules page or board)
 const only = new URLSearchParams(location.hash.slice(1)).get('only');
 const wanted = only ? only.split(',') : null;
-const pick = list => wanted ? list.filter(c => wanted.includes(c.id)) : list;
+// An extra Race Control card is picked as id@Track (track_limits@Lusail); a bare id picks only the base card.
+const pick = list => wanted ? list.filter(c => wanted.includes(c.extra ? `${c.id}@${c.extra}` : c.id)) : list;
 
 const cards = [
   ...pick(drivers).map(driverCard),
