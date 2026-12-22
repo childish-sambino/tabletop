@@ -31,9 +31,9 @@ def check_invariants(s):
 class FuzzTests(unittest.TestCase):
     def test_random_games_keep_every_invariant(self):
         for seed in range(200):
-            track = ("silverstone", "melbourne")[seed % 2]
-            sides = ["norris", "piastri"] if seed % 4 < 2 else ["piastri", "norris"]
             rng = random.Random(seed)
+            track = rng.choice(list(GAME.tracks))
+            sides = rng.sample(list(GAME.drivers), 2)
             s = GAME.setup({"track": track}, sides, seed)
             steps = 0
             while GAME.to_act(s) is not None:

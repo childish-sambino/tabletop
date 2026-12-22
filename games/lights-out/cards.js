@@ -4,6 +4,18 @@ window.CARDS = {
     "McLaren": {
       "frame": "#ff8000",
       "bg": "#fff1e3"
+    },
+    "Ferrari": {
+      "frame": "#c8102e",
+      "bg": "#fdeceb"
+    },
+    "Mercedes": {
+      "frame": "#00857c",
+      "bg": "#e2f5f3"
+    },
+    "Alpine": {
+      "frame": "#0072ce",
+      "bg": "#fdeaf4"
     }
   },
   "drivers": [
@@ -64,6 +76,192 @@ window.CARDS = {
           "cost": 3,
           "kind": "overtake",
           "text": "Fake one way, pass the other."
+        }
+      ],
+      "strong": "STREET",
+      "weak": "WET"
+    },
+    {
+      "id": "hamilton",
+      "name": "Lewis Hamilton",
+      "num": "44",
+      "team": "Ferrari",
+      "flag": "🇬🇧",
+      "ability": {
+        "id": "seven_time_champion",
+        "name": "Seven-Time Champion",
+        "text": "Start the race with 4 Pit Wall cards, not 3."
+      },
+      "moves": [
+        {
+          "id": "hammer_time",
+          "name": "Hammer Time",
+          "cost": 3,
+          "kind": "pull",
+          "amount": 3,
+          "text": "Then remove 1 wear counter."
+        },
+        {
+          "id": "late_braker",
+          "name": "Late Braker",
+          "cost": 3,
+          "kind": "overtake",
+          "text": "Defend costs 1⚡ more against this."
+        }
+      ],
+      "strong": "NIGHT",
+      "weak": "none"
+    },
+    {
+      "id": "leclerc",
+      "name": "Charles Leclerc",
+      "num": "16",
+      "team": "Ferrari",
+      "flag": "🇲🇨",
+      "ability": {
+        "id": "front_row_flyer",
+        "name": "Front Row Flyer",
+        "text": "If you win qualifying, start with the token on your 2, not your 1."
+      },
+      "moves": [
+        {
+          "id": "flat_out",
+          "name": "Flat Out",
+          "cost": 2,
+          "kind": "pull",
+          "amount": 3,
+          "text": "Then take 1 wear counter."
+        },
+        {
+          "id": "send_it",
+          "name": "Send It",
+          "cost": 2,
+          "kind": "overtake",
+          "text": "You pass first, then roll. On a 1 you spin: move the token 3 toward your opponent."
+        }
+      ],
+      "strong": "STREET",
+      "weak": "WET"
+    },
+    {
+      "id": "russell",
+      "name": "George Russell",
+      "num": "63",
+      "team": "Mercedes",
+      "flag": "🇬🇧",
+      "ability": {
+        "id": "smooth_hands",
+        "name": "Smooth Hands",
+        "text": "Your tires last 1 extra wear counter."
+      },
+      "moves": [
+        {
+          "id": "one_stop_hero",
+          "name": "One-Stop Hero",
+          "cost": 2,
+          "kind": "pull",
+          "amount": 2,
+          "text": "Pull 3 if you have 4 or more wear counters."
+        },
+        {
+          "id": "clean_pass",
+          "name": "Clean Pass",
+          "cost": 3,
+          "kind": "overtake",
+          "text": "Then remove 1 wear counter."
+        }
+      ],
+      "strong": "DAY",
+      "weak": "WET"
+    },
+    {
+      "id": "antonelli",
+      "name": "Kimi Antonelli",
+      "num": "12",
+      "team": "Mercedes",
+      "flag": "🇮🇹",
+      "ability": {
+        "id": "energy_saver",
+        "name": "Energy Saver",
+        "text": "Start every race with 1 extra ⚡ (that's 2⚡, or 3⚡ on NIGHT tracks)."
+      },
+      "moves": [
+        {
+          "id": "full_send",
+          "name": "Full Send",
+          "cost": 2,
+          "kind": "pull",
+          "amount": 3,
+          "text": "Then roll. On a 1, track limits: move the token 2 toward your opponent."
+        },
+        {
+          "id": "from_the_back",
+          "name": "From the Back",
+          "cost": 3,
+          "kind": "overtake",
+          "text": "Reaches 1 space past the Overtake Range. Always take 2 wear counters after."
+        }
+      ],
+      "strong": "NIGHT",
+      "weak": "WET"
+    },
+    {
+      "id": "gasly",
+      "name": "Pierre Gasly",
+      "num": "10",
+      "team": "Alpine",
+      "flag": "🇫🇷",
+      "ability": {
+        "id": "door_closed",
+        "name": "Door's Closed",
+        "text": "When you Defend, draw 1 Pit Wall card."
+      },
+      "moves": [
+        {
+          "id": "clean_air",
+          "name": "Clean Air",
+          "cost": 2,
+          "kind": "pull",
+          "amount": 2,
+          "text": "Pull 3 if you're leading."
+        },
+        {
+          "id": "slingshot",
+          "name": "Slingshot",
+          "cost": 3,
+          "kind": "overtake",
+          "text": "Tuck into the tow, then fly past."
+        }
+      ],
+      "strong": "FAST",
+      "weak": "none"
+    },
+    {
+      "id": "colapinto",
+      "name": "Franco Colapinto",
+      "num": "43",
+      "team": "Alpine",
+      "flag": "🇦🇷",
+      "ability": {
+        "id": "chaos_agent",
+        "name": "Chaos Agent",
+        "text": "When a Virtual Safety Car or Red Flag flips, draw 1 Pit Wall card."
+      },
+      "moves": [
+        {
+          "id": "raw_pace",
+          "name": "Raw Pace",
+          "cost": 2,
+          "kind": "pull",
+          "amount": 2,
+          "text": "Roll first. On a 5 or 6, Pull 3."
+        },
+        {
+          "id": "elbows_out",
+          "name": "Elbows Out",
+          "cost": 3,
+          "kind": "overtake",
+          "text": "Your opponent takes 1 wear counter."
         }
       ],
       "strong": "STREET",

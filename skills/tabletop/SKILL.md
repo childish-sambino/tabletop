@@ -60,4 +60,4 @@ Run `handout <game>`, read it, and summarize the turn steps in a few lines. Then
 
 ## Games so far
 
-- `lights-out`: 1v1 F1 race, 8 laps, a gap token on a strip. Two drivers and two tracks. Its `engine/` is the template for new engines.
+- `lights-out`: 1v1 F1 race, 8 laps, a gap token on a strip. Eight drivers and four tracks. Its `engine/` is the template for new engines.

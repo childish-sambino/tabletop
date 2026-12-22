@@ -30,7 +30,7 @@ class BalanceTests(unittest.TestCase):
             self.assertAlmostEqual(r["skill"]["rate"], 0.6)
 
     def test_a_small_sweep_fills_every_cell_and_metric(self):
-        report, r = sweep("lights-out", ["heuristic", "heuristic"], n=40, seed=3, jobs=1)
+        report, r = sweep("lights-out", ["heuristic", "heuristic"], n=40, seed=3, jobs=1, only="norris vs piastri")
         tracks = [t["id"] for t in load_js_data("games/lights-out/cards.js")["tracks"]]
         self.assertEqual(len(r["matchups"]), len(tracks))
         for m in r["matchups"]:
@@ -44,7 +44,7 @@ class BalanceTests(unittest.TestCase):
         self.assertIn("Verdict:", report)
 
     def test_mixed_bots_rotate_seats_and_bots(self):
-        _, r = sweep("lights-out", ["heuristic", "random"], n=40, seed=3, jobs=1, only="silverstone")
+        _, r = sweep("lights-out", ["heuristic", "random"], n=40, seed=3, jobs=1, only="norris vs piastri @ silverstone")
         self.assertEqual(r["matchups"][0]["n"], 40)
         self.assertEqual(sum(b["wins"] for b in r["bots"]), 40)
         self.assertEqual(r["seats"][0]["wins"] + r["seats"][1]["wins"], 40)

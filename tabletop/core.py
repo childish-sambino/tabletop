@@ -34,6 +34,7 @@ state["rng"]["forced"] to control dice. Events go in state["log"] as {"lap": int
 "to": None or seat}: None is public, a seat number is private to that seat.
 """
 
+import functools
 import html
 import json
 import random
@@ -63,6 +64,7 @@ def load_js_data(path):
     return json.loads(m.group(1))
 
 
+@functools.lru_cache(maxsize=None)
 def strip_html(text):
     return html.unescape(re.sub(r"<[^>]*>", "", text))
 

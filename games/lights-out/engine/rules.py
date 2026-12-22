@@ -74,6 +74,12 @@ def steps_lost(state, seat, k):
 ABILITIES = {
     "pole_sitter": {"qualifying_dice": 2},
     "ice_cold": {"mistake_dice": 2},
+    "seven_time_champion": {"start_cards": 4},
+    "front_row_flyer": {"pole_lead": 2},
+    "smooth_hands": {"extra_tire_life": 1},
+    "energy_saver": {"start_charge": 1},
+    "door_closed": {"defend_draw": 1},
+    "chaos_agent": {"draw_on": ("vsc", "red_flag")},
 }
 
 
@@ -94,8 +100,66 @@ def _needs_pitted(g, state, seat):
     return state["turn"]["pitted"]
 
 
-# id -> {"requires": fn(g, state, seat) -> bool, "rider": fn(g, state, seat) -> str}
+def _rider_remove_wear(g, state, seat):
+    p = state["players"][seat]
+    p["wear"] = max(0, p["wear"] - 1)
+    return f" Wear is now {p['wear']}."
+
+
+def _rider_take_wear(g, state, seat):
+    state["players"][seat]["wear"] += 1
+    return " +1 wear."
+
+
+def _rider_rub_wheels(g, state, seat):
+    state["players"][1 - seat]["wear"] += 1
+    return f" {g.name(state, 1 - seat)} takes +1 wear."
+
+
+def _rider_take_2_wear(g, state, seat):
+    state["players"][seat]["wear"] += 2
+    return " +2 wear."
+
+
+def _slip_up(steps):
+    """Roll, and on a 1 lose `steps` ground."""
+    def rider(g, state, seat):
+        r = roll(state)
+        if r == 1:
+            lose_ground(state, seat, steps)
+            return f" Rolled 1: the token moves {steps} toward the opponent."
+        return f" Rolled {r}: clean."
+    return rider
+
+
+def _bonus_old_tires(g, state, seat):
+    return 1 if state["players"][seat]["wear"] >= 4 else 0
+
+
+def _bonus_leading(g, state, seat):
+    return 1 if state["leader"] == seat else 0
+
+
+# id -> any of:
+#   "requires": fn(g, state, seat) -> bool, when the move is allowed
+#   "rider": fn(g, state, seat) -> str, what happens after the Pull or Overtake
+#   "bonus": fn(g, state, seat) -> int, extra Pull that depends on the position
+#   "bonus_roll": roll this or higher for 1 extra Pull
+#   "extra_range": spaces outside the Overtake Range the move still works from
+#   "defend_extra": extra battery a Defend costs against it
 MOVES = {
+    "hammer_time": {"rider": _rider_remove_wear},
+    "late_braker": {"defend_extra": 1},
+    "flat_out": {"rider": _rider_take_wear},
+    "send_it": {"rider": _slip_up(3)},
+    "one_stop_hero": {"bonus": _bonus_old_tires},
+    "clean_pass": {"rider": _rider_remove_wear},
+    "full_send": {"rider": _slip_up(2)},
+    "from_the_back": {"extra_range": 1, "rider": _rider_take_2_wear},
+    "clean_air": {"bonus": _bonus_leading},
+    "slingshot": {},
+    "raw_pace": {"bonus_roll": 5},
+    "elbows_out": {"rider": _rider_rub_wheels},
     "purple_sector": {"rider": _rider_purple_sector},
     "late_lunge": {"rider": _rider_late_lunge},
     "undercut": {"requires": _needs_pitted},
@@ -164,9 +228,9 @@ def _c_late_braking(g, state, seat):
     return " Not chasing inside the Overtake Range, so nothing happens."
 
 
-def in_range(g, state, seat):
-    """Chasing with the token inside the Track's Overtake Range."""
-    return state["leader"] != seat and state["lead"] <= g.tracks[state["track"]]["range"]
+def in_range(g, state, seat, extra=0):
+    """Chasing with the token inside the Track's Overtake Range, or up to `extra` spaces outside it."""
+    return state["leader"] != seat and state["lead"] <= g.tracks[state["track"]]["range"] + extra
 
 
 def _not_vsc(g, state, seat):
@@ -229,7 +293,7 @@ def _mistake_rolls(g, state, dice_key=True):
     for seat in (state["leader"], 1 - state["leader"]):
         dice = 1
         if dice_key:
-            dice = ABILITIES.get(g.drivers[state["players"][seat]["driver"]]["ability"]["id"], {}).get("mistake_dice", 1)
+            dice = g.ability(state, seat).get("mistake_dice", 1)
         rolls = [roll(state) for _ in range(dice)]
         out[seat] = max(rolls)
         extra = f" (rolled {' and '.join(map(str, rolls))}, kept the higher)" if dice > 1 else ""
@@ -344,6 +408,8 @@ def validate(content, path="cards.js"):
         if d["ability"]["id"] not in ABILITIES:
             fail(f"driver {d['id']}: ability '{d['ability']['id']}' has no rules")
         for side in ("strong", "weak"):
+            if side == "weak" and d[side] == "none":
+                continue
             if d[side] not in chips:
                 fail(f"driver {d['id']}: {side} '{d[side]}' is not a track chip or WET")
         for m in d["moves"]:
@@ -386,6 +452,9 @@ class Game:
         a, b = (p["driver"] for p in state["players"])
         return f"{first} {seat + 1}" if a == b else first
 
+    def ability(self, state, seat):
+        return ABILITIES[self.drivers[state["players"][seat]["driver"]]["ability"]["id"]]
+
     def card_text(self, cid):
         return strip_html(self.pw[cid]["text"])
 
@@ -420,7 +489,8 @@ class Game:
             "leader": None, "lead": 1, "order": None, "turn_index": 0,
             "players": [
                 {"driver": sides[i], "tire": None, "wear": 0,
-                 "battery": 2 if self.drivers[sides[i]]["strong"] in track["chips"] else 1, "hand": [],
+                 "battery": (2 if self.drivers[sides[i]]["strong"] in track["chips"] else 1)
+                 + ABILITIES[self.drivers[sides[i]]["ability"]["id"]].get("start_charge", 0), "hand": [],
                  "compounds": [], "worn": False, "punctured": False}
                 for i in range(2)
             ],
@@ -441,11 +511,12 @@ class Game:
 
     def _finish_setup(self, state):
         for seat in (0, 1):
-            self._draw(state, seat, 3, quiet=True)
-            self._log(state, f"{self.name(state, seat)} is dealt 3 Pit Wall cards.")
+            n = self.ability(state, seat).get("start_cards", 3)
+            self._draw(state, seat, n, quiet=True)
+            self._log(state, f"{self.name(state, seat)} is dealt {n} Pit Wall cards.")
         winner = self._qualify(state)
         state["leader"] = state["pole"] = winner
-        state["lead"] = 1
+        state["lead"] = self.ability(state, winner).get("pole_lead", 1)
         self._log(state, f"{self.name(state, winner)} takes pole. Token on {self.tok(state)}.")
         self._start_lap(state)
 
@@ -453,7 +524,7 @@ class Game:
         while True:
             best = []
             for seat in (0, 1):
-                dice = ABILITIES[self.drivers[state["players"][seat]["driver"]]["ability"]["id"]].get("qualifying_dice", 1)
+                dice = self.ability(state, seat).get("qualifying_dice", 1)
                 rolls = [roll(state) for _ in range(dice)]
                 best.append(max(rolls))
                 extra = f" ({' and '.join(map(str, rolls))}, kept the higher)" if dice > 1 else ""
@@ -507,6 +578,9 @@ class Game:
         after = self.tok(state)
         if before != after:
             self._log(state, f"Token from {before} to {after}.")
+        for seat in (state["leader"], 1 - state["leader"]):
+            if cid in self.ability(state, seat).get("draw_on", ()):
+                self._draw(state, seat, 1)
         leader = state["leader"]
         state["order"] = [leader, 1 - leader]
         state["turn_index"] = 0
@@ -562,8 +636,8 @@ class Game:
         return ("fast_pit_stop" in state["players"][seat]["hand"]
                 and "safety_car" not in state["lap_effects"] and not _vsc(state))
 
-    def _can_overtake(self, state, seat):
-        return (in_range(self, state, seat)
+    def _can_overtake(self, state, seat, move_id):
+        return (in_range(self, state, seat, MOVES[move_id].get("extra_range", 0))
                 and not _vsc(state) and "yellow_flag" not in state["lap_effects"])
 
     def move_cost(self, state, seat, move_id):
@@ -585,6 +659,22 @@ class Game:
     def boost_pull(self, state, seat):
         t = state["players"][seat]["tire"]
         return 2 if t == "soft" or (t == "inter" and state["wet"]) else 1
+
+    def pull_amount(self, state, seat, m):
+        bonus = MOVES[m["id"]].get("bonus")
+        return m["amount"] + (bonus(self, state, seat) if bonus else 0)
+
+    def defend_cost(self, move_id):
+        """What a Defend costs against this Overtake move."""
+        return 2 + MOVES[move_id].get("defend_extra", 0)
+
+    def tire_life(self, state, seat):
+        return self.tires[state["players"][seat]["tire"]]["life"] + self.ability(state, seat).get("extra_tire_life", 0)
+
+    def wear_rate(self, state, seat):
+        """Wear counters seat takes at the end of a turn: 2 on the wrong tire for the weather."""
+        dry_tire = state["players"][seat]["tire"] in DRY
+        return 2 if dry_tire == state["wet"] else 1
 
     def _driver_move(self, state, seat, move_id):
         for m in self.drivers[state["players"][seat]["driver"]]["moves"]:
@@ -671,7 +761,7 @@ class Game:
                     if no_pull:
                         continue
                 else:
-                    if not self._can_overtake(state, seat):
+                    if not self._can_overtake(state, seat, m["id"]):
                         continue
                 req = MOVES[m["id"]].get("requires")
                 if req and not req(self, state, seat):
@@ -732,13 +822,13 @@ class Game:
             if a["move"] == "boost":
                 return f"costs {cost}⚡, Pull {self.boost_pull(state, seat)}"
             m = self._driver_move(state, seat, a["move"])
-            what = f"Pull {m['amount']}" if m["kind"] == "pull" else "Overtake"
+            what = f"Pull {self.pull_amount(state, seat, m)}" if m["kind"] == "pull" else "Overtake"
             return f"costs {cost}⚡, {what}. {m['text']}"
         if t == "pit":
             cost = self.pit_cost(state, a["fps"])
             return f"token {steps_lost(state, seat, cost)} step{'s' if steps_lost(state, seat, cost) != 1 else ''} toward your opponent, wear cleared"
         if t == "defend":
-            return "pay 2⚡, their Overtake fails and they get their ⚡ back"
+            return f"pay {self.defend_cost(state['pending']['move'])}⚡, their Overtake fails and they get their ⚡ back"
         if t == "allow":
             return "the Overtake goes through"
         if t == "draw":
@@ -874,7 +964,13 @@ class Game:
         m = self._driver_move(state, seat, mid)
         text = f'{self.name(state, seat)} uses {m["name"]} for {cost}⚡ ("{m["text"]}").'
         if m["kind"] == "pull":
-            pull(state, seat, m["amount"])
+            amount = self.pull_amount(state, seat, m)
+            need = MOVES[mid].get("bonus_roll")
+            if need:
+                r = roll(state)
+                amount += r >= need
+                text += f" Rolled {r}: Pull {amount}."
+            pull(state, seat, amount)
             at = len(state["log"])
             rider = MOVES[mid].get("rider")
             if rider:
@@ -884,7 +980,7 @@ class Game:
         opp = state["players"][1 - seat]
         # Announced every time, so the log never shows whether the defender can answer.
         self._log(state, f'{self.name(state, seat)} says "Overtake!" with {m["name"]} for {cost}⚡.')
-        if "defend" in opp["hand"] and opp["battery"] >= 2:
+        if "defend" in opp["hand"] and opp["battery"] >= self.defend_cost(mid):
             state["phase"] = "defend"
             state["actor"] = 1 - seat
             state["pending"] = {"attacker": seat, "move": mid, "cost": cost}
@@ -912,14 +1008,16 @@ class Game:
         defender = state["actor"]
         if a["type"] == "defend":
             d = state["players"][defender]
-            d["battery"] -= 2
+            paid = self.defend_cost(mid)
+            d["battery"] -= paid
             self._discard_card(state, defender, "defend")
             self._count_played(state, "defend")
             state["stats"]["defends"] += 1
             state["players"][attacker]["battery"] += cost
             m = self._driver_move(state, attacker, mid)
-            self._log(state, f'{self.name(state, defender)} defends for 2⚡ ("{self.card_text("defend")}"). '
+            self._log(state, f'{self.name(state, defender)} defends for {paid}⚡ ("{self.card_text("defend")}"). '
                              f'{self.name(state, attacker)}\'s {m["name"]} fails and they get {cost}⚡ back. The token stays on {self.tok(state)}.')
+            self._draw(state, defender, self.ability(state, defender).get("defend_draw", 0))
             state["phase"] = "main"
             state["actor"] = attacker
             state["pending"] = None
@@ -943,9 +1041,8 @@ class Game:
     def _end_turn(self, state):
         seat = state["actor"]
         p = state["players"][seat]
-        wrong = (state["wet"] and p["tire"] in DRY) or (not state["wet"] and p["tire"] == "inter")
-        p["wear"] += 2 if wrong else 1
-        life = self.tires[p["tire"]]["life"]
+        p["wear"] += self.wear_rate(state, seat)
+        life = self.tire_life(state, seat)
         p["worn"] = p["wear"] >= life
         self._log(state, f"{self.name(state, seat)} ends the turn with {p['wear']}/{life} wear" + (" and must pit next turn." if p["worn"] else "."))
         if len(p["hand"]) > HAND_LIMIT:

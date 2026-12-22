@@ -2,6 +2,41 @@
 
 Newest first. See `skills/tabletop/balance.md` for the bars and how to read a report.
 
+## Ferrari, Mercedes, and Alpine drivers (2026-12-22)
+
+Rules v0.6 and the printed cards unchanged. Six drivers added: 28 pairings on 4 tracks, 112 cells.
+
+```sh
+python3 -m tabletop sweep lights-out --bots heuristic,heuristic --n 2000 --seed 2
+python3 -m tabletop sweep lights-out --bots mc4,mc4 --n 40
+```
+
+`mc4` at 40 races a cell is LOW-N per cell, so read it by driver (1120 races each, about +-3 points). It took about 25 minutes.
+
+| Driver | heuristic | mc4 |
+| --- | --- | --- |
+| Norris | 47.2% | 49.4% |
+| Piastri | 49.4% | 48.3% |
+| Hamilton | 51.3% | 53.1% |
+| Leclerc | 51.7% | 49.4% |
+| Russell | 48.9% | 50.6% |
+| Antonelli | 47.9% | 52.1% |
+| Gasly | 52.0% | 49.2% |
+| Colapinto | 51.6% | 47.9% |
+
+No driver or seat FAILs in either run. Hamilton is WARN under `mc4`, 0.1 over the 53% line.
+
+The heuristic run has 13 cell FAILs of 112, the widest at 57.8%. Each was rerun with `mc4` at 400 races (about +-5 points). Nine came back inside 45-55%. Of the other four, three are Antonelli against Gasly (Silverstone, Melbourne, and Lusail), where the bots disagree about who is favored: Gasly for the heuristic, Antonelli at 55.5-57.0% for `mc4`. Hamilton at Silverstone is the only lean both bots show: 57.5% against Norris and 55.2% against Antonelli under `mc4`. He has no wet weakness and Silverstone has the extra Rain! card. The lever, if it matters at the table, is his Weak or Hammer Time.
+
+What the tuning found:
+
+- A track type as a Weak is worth 12 to 15 points on those tracks. New drivers use WET or none.
+- A 1⚡ Defend for Gasly was worth about 12 points to the heuristic, and so was +1⚡ for skipping a move for Antonelli. Both were replaced.
+- An Overtake that reaches 1 space past the range is worth about 5 points, which its 2 wear counters pay back.
+- Most small extras on a move (1 wear, 1 more Pull) are worth 1 or 2 points.
+
+A cold read by one fresh agent (12 questions) led to clearer text on Send It, Energy Saver, and From the Back. No full agent game has been played with these drivers yet.
+
 ## Night tracks: Lusail and Las Vegas (2026-12-21)
 
 Rules v0.6 unchanged. Two tracks added as data only, each with one extra Race Control card that already exists: Lusail (FAST, NIGHT, pit 4, range 3, extra Track Limits) and Las Vegas (STREET, NIGHT, pit 3, range 3, extra Slipstream). NIGHT matches no driver's Strong or Weak, so it's only a label. Seed 1.

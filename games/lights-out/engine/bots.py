@@ -67,7 +67,7 @@ class HeuristicBot:
         if not go:
             go = (
                 (me["tire"] == "inter" and not view["wet"])
-                or (me["tire"] in DRY and view["wet"] and left >= 2)
+                or (me["tire"] in DRY and me["wear_rate"] > 1 and left >= 2)
                 or (steps == 0 and left >= 2 and (me["wear"] >= 1 or second))
                 or (steps <= 1 and left >= 2 and (me["wear"] >= me["life"] // 2 or second))
                 or (second and left <= 2 and steps < 4)
@@ -136,11 +136,11 @@ class HeuristicBot:
         info = {m["id"]: m for m in view["moves"]}
         lead = view["lead_for_me"]
         chasing, leading = lead < 0, lead > 0
-        rng = view["track"]["range"]
+        card_range = view["track"]["range"]
+        rng = max([m["range"] for m in view["moves"] if m["kind"] == "overtake"], default=card_range)
         gap = abs(lead)
         last_lap = view["lap"] == view["laps"]
-        wrong = (view["wet"] and me["tire"] in DRY) or (not view["wet"] and me["tire"] == "inter")
-        rate = 2 if wrong else 1
+        rate = me["wear_rate"]
 
         def play(cid):
             return self._find(legal, type="play", card=cid)
@@ -173,12 +173,12 @@ class HeuristicBot:
         overtakes = [m for m in moves if info[m]["kind"] == "overtake"]
         over_info = [m for m in view["moves"] if m["kind"] == "overtake"]
         if chasing and overtakes:
-            if "late_braking" in plays and not t["late_braking"]:
+            if "late_braking" in plays and not t["late_braking"] and gap <= card_range:
                 return play("late_braking")
             return move(overtakes[0])
         free_move = not t["move_used"] and not t["move_blocked"]
         blocked_lap = bool({"vsc", "yellow_flag"} & set(view["lap_effects"]))
-        if chasing and gap <= rng and free_move and not blocked_lap and over_info:
+        if chasing and gap <= card_range and free_move and not blocked_lap and over_info:
             cost = min(m["cost"] for m in over_info)
             if "overtake_mode" in plays:
                 return play("overtake_mode")

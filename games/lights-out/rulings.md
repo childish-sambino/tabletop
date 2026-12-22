@@ -21,3 +21,12 @@ Calls the engine makes where the printed v0.6 rules are silent or ambiguous. Rev
 17. Season mode isn't modeled. The engine plays one race.
 18. A Strategy Call reorder erases what the opponent knew about the top of Race Control, because the order they knew is gone.
 19. Lift and Coast can't be played once the move is used this turn. Played first, it blocks the move.
+20. Antonelli's extra ⚡ adds to Strong, so he starts at 3⚡ on a NIGHT track.
+21. Leclerc's qualifying bonus only sets the starting token. If Race Control moves it on lap 1, that happens from his 2.
+22. Send It's spin happens after the pass: the token is on Leclerc's 1, then moves 3, which ends on the opponent's 3. A Defended Send It skips the roll.
+23. From the Back always adds 2 wear counters, from inside the range too. Overtake Mode and Late Braking still use the Track's printed range, so they do nothing from the extra space.
+24. Raw Pace's roll and the bonuses on Clean Air and One-Stop Hero change the size of one Pull, so Backmarkers takes 1 off the total once.
+25. One-Stop Hero counts the wear counters on the tire when the move is used, before this turn's counter is added.
+26. Gasly's draw from Defend happens on the opponent's turn and can take him past 5 cards. He discards at the end of his own next turn.
+27. Colapinto's draw happens when the card flips, before Red Flag tire choices.
+28. Elbows Out can wear out the opponent's tires. As with Lock-Up, that counts at the end of their next turn.

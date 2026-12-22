@@ -5,7 +5,7 @@ from pathlib import Path
 
 from tabletop.core import html_to_markdown, strip_html
 
-from .rules import DRY, steps_lost
+from .rules import DRY, MOVES, steps_lost
 
 GAME_DIR = Path(__file__).resolve().parent.parent
 
@@ -24,7 +24,8 @@ def build_view(g, state, seat, choices=False):
             "seat": s, "name": g.name(state, s), "driver": p["driver"],
             "driver_name": g.drivers[p["driver"]]["name"],
             "tire": tire, "tire_name": g.tires[tire]["name"] if tire else None,
-            "life": g.tires[tire]["life"] if tire else None,
+            "life": g.tire_life(state, s) if tire else None,
+            "wear_rate": g.wear_rate(state, s) if tire else None,
             "wear": p["wear"], "battery": p["battery"], "hand_size": len(p["hand"]),
             "compounds": compounds, "worn": p["worn"], "punctured": p["punctured"],
         })
@@ -45,7 +46,8 @@ def build_view(g, state, seat, choices=False):
               "text": "Every driver has Boost."}]
     for m in d["moves"]:
         moves.append({"id": m["id"], "name": m["name"], "cost": g.move_cost(state, seat, m["id"]),
-                      "kind": m["kind"], "amount": m.get("amount"), "text": m["text"]})
+                      "kind": m["kind"], "amount": g.pull_amount(state, seat, m) if m["kind"] == "pull" else None,
+                      "range": track["range"] + MOVES[m["id"]].get("extra_range", 0), "text": m["text"]})
     turn = state["turn"] if state["turn"] and state["turn"]["seat"] == seat else None
     events = []
     if state["logging"]:

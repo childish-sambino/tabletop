@@ -291,5 +291,130 @@ class RaceControlTests(unittest.TestCase):
         self.assertFalse(s["players"][0]["punctured"])
 
 
+class NewDriverTests(unittest.TestCase):
+    """One test per printed clause on the Ferrari, Mercedes, and Alpine cards."""
+
+    def ready(self, driver, battery=4, **kw):
+        s = make(sides=(driver, "norris"), **kw)
+        s["players"][0].update(battery=battery, hand=["tire_management"])  # a card to play keeps the turn open
+        enter_main(s)
+        return s
+
+    def begin(self, sides, track="silverstone", rolls=()):
+        s = GAME.setup({"track": track}, list(sides), 5)
+        GAME.apply(s, {"type": "tire", "tire": "medium"})
+        s["rc"][0] = "green_flag"
+        s["rng"]["forced"] = list(rolls)
+        GAME.apply(s, {"type": "tire", "tire": "medium"})
+        return s
+
+    def test_hamilton_starts_with_4_cards_and_hammer_time_clears_1_wear(self):
+        s = self.begin(("hamilton", "norris"))
+        self.assertEqual([len(p["hand"]) for p in s["players"]], [4, 3])
+        s = self.ready("hamilton", leader=0, lead=2)
+        s["players"][0]["wear"] = 3
+        act(s, "move Hammer Time")
+        self.assertEqual((tok(s), s["players"][0]["wear"], s["players"][0]["battery"]), ((0, 5), 2, 1))
+
+    def test_defending_against_late_braker_costs_3(self):
+        for battery, phase in ((2, "main"), (3, "defend")):
+            s = self.ready("hamilton", leader=1, lead=2)
+            s["players"][1].update(battery=battery, hand=["defend"])
+            act(s, "move Late Braker")
+            self.assertEqual(s["phase"], phase)
+        act(s, "defend")
+        self.assertEqual([p["battery"] for p in s["players"]], [4, 0], "the attacker is refunded 3, the defender paid 3")
+        self.assertEqual(tok(s), (1, 2))
+
+    def test_leclerc_starts_on_his_2_only_when_he_takes_pole(self):
+        self.assertEqual(tok(self.begin(("leclerc", "russell"), rolls=(6, 1))), (0, 2))
+        self.assertEqual(tok(self.begin(("leclerc", "russell"), rolls=(1, 6))), (1, 1))
+
+    def test_send_it_spins_on_a_1(self):
+        for roll, want in ((2, (0, 1)), (1, (1, 3))):
+            s = self.ready("leclerc", leader=1, lead=3)
+            s["rng"]["forced"] = [roll]
+            act(s, "move Send It")
+            self.assertEqual(tok(s), want)
+
+    def test_flat_out_adds_wear(self):
+        s = self.ready("leclerc", leader=0, lead=1)
+        act(s, "move Flat Out")
+        self.assertEqual((tok(s), s["players"][0]["wear"]), ((0, 4), 1))
+
+    def test_russells_tires_last_1_longer(self):
+        for driver, worn in (("russell", False), ("norris", True)):
+            s = make(sides=(driver, "piastri"))
+            s["players"][0]["wear"] = 4
+            enter_main(s)
+            act(s, "end turn")
+            self.assertEqual(s["players"][0]["worn"], worn)
+        s = make(sides=("russell", "norris"))
+        self.assertEqual([p["life"] for p in GAME.view(s, 0)["players"]], [6, 5])
+
+    def test_one_stop_hero_pulls_3_on_old_tires_and_clean_pass_clears_wear(self):
+        for wear, lead in ((3, 3), (4, 4)):
+            s = self.ready("russell", leader=0, lead=1)
+            s["players"][0]["wear"] = wear
+            act(s, "move One-Stop Hero")
+            self.assertEqual(tok(s), (0, lead))
+        s = self.ready("russell", leader=1, lead=2)
+        s["players"][0]["wear"] = 2
+        act(s, "move Clean Pass")
+        self.assertEqual((tok(s), s["players"][0]["wear"]), ((0, 1), 1))
+
+    def test_antonelli_starts_with_an_extra_charge_on_top_of_strong(self):
+        for track, battery in (("silverstone", 2), ("lusail", 3)):
+            s = GAME.setup({"track": track}, ["antonelli", "norris"], 1)
+            self.assertEqual(s["players"][0]["battery"], battery)
+
+    def test_from_the_back_reaches_1_past_the_range_but_no_further(self):
+        s = self.ready("antonelli", leader=1, lead=4)  # Silverstone's range is 3
+        act(s, "move From the Back")
+        self.assertEqual((tok(s), s["players"][0]["wear"]), ((0, 1), 2))
+        self.assertNotIn("move From the Back", texts(self.ready("antonelli", leader=1, lead=5)))
+        s = self.ready("antonelli", leader=1, lead=4)
+        s["lap_effects"] = ["yellow_flag"]
+        self.assertNotIn("move From the Back", texts(s))
+
+    def test_full_send_track_limits_can_cost_the_lead(self):
+        s = self.ready("antonelli", leader=1, lead=2)
+        s["rng"]["forced"] = [1]
+        act(s, "move Full Send")
+        self.assertEqual(tok(s), (1, 3), "the Pull stops on the leader's 1, then the token moves back 2")
+
+    def test_gasly_draws_when_he_defends_and_clean_air_needs_the_lead(self):
+        s = make(sides=("norris", "gasly"), leader=1, lead=2)
+        s["players"][0]["battery"] = 3
+        s["players"][1].update(battery=2, hand=["defend"])
+        enter_main(s)
+        act(s, "move Late Lunge")
+        act(s, "defend")
+        self.assertEqual(s["players"][1]["hand"], ["perfect_start"])
+        s = self.ready("gasly", leader=0, lead=1)
+        act(s, "move Clean Air")
+        self.assertEqual(tok(s), (0, 4))
+        s = self.ready("gasly", leader=1, lead=5)
+        act(s, "move Clean Air")
+        self.assertEqual(tok(s), (1, 3))
+
+    def test_colapinto_draws_on_a_vsc_or_red_flag_only(self):
+        for card, drawn in (("vsc", 1), ("red_flag", 1), ("safety_car", 0), ("yellow_flag", 0)):
+            s = make(sides=("colapinto", "norris"))
+            s["rc"] = [card] + s["rc"]
+            GAME._start_lap(s)
+            self.assertEqual([len(p["hand"]) for p in s["players"]], [drawn, 0], card)
+
+    def test_raw_pace_pulls_3_on_a_5_and_elbows_out_wears_the_opponent(self):
+        for roll, lead in ((4, 3), (5, 4)):
+            s = self.ready("colapinto", leader=0, lead=1)
+            s["rng"]["forced"] = [roll]
+            act(s, "move Raw Pace")
+            self.assertEqual(tok(s), (0, lead))
+        s = self.ready("colapinto", leader=1, lead=2)
+        act(s, "move Elbows Out")
+        self.assertEqual([p["wear"] for p in s["players"]], [0, 1])
+
+
 if __name__ == "__main__":
     unittest.main()
