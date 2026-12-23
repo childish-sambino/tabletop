@@ -14,6 +14,7 @@ The rules are at v0.6, tuned over 10 simulated kid-vs-adult playtest races. A se
 - `lights-out-printed-v0.6`: the v0.1 cards with the pencil edits, plus the reprinted v0.6 rules page.
 - `lights-out-printed-v0.7`: v0.6 plus the Lusail and Las Vegas night tracks and their extra Race Control cards. The rules are still v0.6.
 - `lights-out-printed-v0.8`: v0.7 plus the six Ferrari, Mercedes, and Alpine drivers. The rules are still v0.6.
+- `lights-out-printed-v0.9`: the full v0.8 set reprinted with solid battery bolts and deeper colors, without the make-your-own cards. The wording is the same and the rules are still v0.6.
 
 Future pencil lists diff against the newest tag.
 
