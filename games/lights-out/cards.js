@@ -3,19 +3,19 @@ window.CARDS = {
   "teams": {
     "McLaren": {
       "frame": "#ff8000",
-      "bg": "#fff1e3"
+      "bg": "#ffdcb8"
     },
     "Ferrari": {
       "frame": "#c8102e",
-      "bg": "#fdeceb"
+      "bg": "#f9cfcc"
     },
     "Mercedes": {
       "frame": "#00857c",
-      "bg": "#e2f5f3"
+      "bg": "#bfe6e1"
     },
     "Alpine": {
       "frame": "#0072ce",
-      "bg": "#fdeaf4"
+      "bg": "#f9cde4"
     }
   },
   "drivers": [
@@ -335,7 +335,7 @@ window.CARDS = {
       "id": "soft",
       "name": "Soft",
       "color": "#d62828",
-      "bg": "#fdeaea",
+      "bg": "#f9cccc",
       "life": 3,
       "text": "<b>Fast!</b> Boost pulls 2. Wears out quick."
     },
@@ -343,7 +343,7 @@ window.CARDS = {
       "id": "medium",
       "name": "Medium",
       "color": "#f2c200",
-      "bg": "#fff8dc",
+      "bg": "#ffedaa",
       "life": 5,
       "text": "The all-rounder. No bonus, no worries."
     },
@@ -351,7 +351,7 @@ window.CARDS = {
       "id": "hard",
       "name": "Hard",
       "color": "#9a9a9a",
-      "bg": "#f4f4f4",
+      "bg": "#e0e0e0",
       "life": 7,
       "text": "Lasts almost the whole race."
     },
@@ -359,7 +359,7 @@ window.CARDS = {
       "id": "inter",
       "name": "Intermediate",
       "color": "#2a9d3f",
-      "bg": "#e8f6eb",
+      "bg": "#c5e8cc",
       "life": 5,
       "text": "For the rain. WET track: Boost pulls 2. DRY track: take 2 wear counters a turn."
     }

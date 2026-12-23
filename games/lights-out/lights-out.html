@@ -18,12 +18,12 @@
   .rules p { margin: 0 0 5px; }
   .rules ol, .rules ul { margin: 0 0 5px; padding-left: 16px; }
   .rules li { margin-bottom: 2px; }
-  .rules .box { border: 1.5px solid #ff8000; border-radius: 6px; padding: 4px 7px; margin: 4px 0 6px; background: #fff6ec; break-inside: avoid; }
+  .rules .box { border: 1.5px solid #ff8000; border-radius: 6px; padding: 4px 7px; margin: 4px 0 6px; background: #ffe6cc; break-inside: avoid; }
 
   /* Race board */
   .board h1 { font-size: 18pt; margin: 0 0 6px; text-align: center; font-style: italic; }
   .board .layout { display: grid; grid-template-columns: 66mm 34mm 66mm; justify-content: space-between; align-items: start; }
-  .slot { width: 63mm; height: 88mm; border: 1.5px dashed #999; border-radius: 3mm; display: flex; align-items: center; justify-content: center; text-align: center; color: #888; font-size: 10pt; margin-bottom: 5mm; }
+  .slot { width: 63mm; height: 88mm; border: 1.5px dashed #777; border-radius: 3mm; display: flex; align-items: center; justify-content: center; text-align: center; color: #666; font-size: 10pt; margin-bottom: 5mm; }
   .laps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm; width: 63mm; }
   .laps div { border: 1.5px solid #1a1a1a; border-radius: 2mm; height: 13mm; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11pt; }
   .laps .label { grid-column: 1 / -1; border: none; height: auto; font-size: 9pt; color: #555; }
@@ -31,11 +31,15 @@
   .strip .end { font-size: 8pt; font-weight: 700; text-align: center; padding: 2mm 0; }
   .strip .end.top { transform: rotate(180deg); }
   .strip .cell { width: 26mm; height: 15mm; border: 1.5px solid #1a1a1a; margin-top: -1.5px; display: flex; align-items: center; justify-content: center; font-size: 16pt; font-weight: 800; }
-  .strip .cell.p2 { background: #eef3ff; }
+  .strip .cell.p2 { background: #d3e0fb; }
   .strip .cell.p2 span { transform: rotate(180deg); }
-  .strip .cell.p1 { background: #fff1e3; }
+  .strip .cell.p1 { background: #ffdcb8; }
   .strip .middle { width: 32mm; height: 3mm; background: repeating-linear-gradient(90deg, #1a1a1a 0 3mm, #fff 3mm 6mm); border: 1px solid #1a1a1a; }
   .board .help { font-size: 8.5pt; color: #333; margin-top: 4mm; line-height: 1.35; }
+
+  /* The bolt is drawn as a solid shape: the emoji is a thin pale outline that is hard to read in print */
+  .bolt { display: inline-block; width: 0.72em; height: 1.05em; margin: 0 0.06em; vertical-align: -0.17em; fill: #c24a00; }
+  .battery .bolt { fill: #ffb000; }
 
   /* Card sheets */
   .sheet { width: 8.5in; height: 11in; display: grid; grid-template-columns: repeat(3, 63mm); grid-template-rows: repeat(3, 88mm); justify-content: center; align-content: center; page-break-after: always; }
@@ -44,20 +48,20 @@
   .card .kind { font-size: 5.5pt; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; opacity: 0.75; }
   .card .top { display: flex; justify-content: space-between; align-items: baseline; }
   .card .name { font-size: 11pt; font-weight: 800; }
-  .card .num { font-size: 11pt; font-weight: 800; color: var(--frame); }
+  .card .num { font-size: 11pt; font-weight: 800; color: color-mix(in srgb, var(--frame) 82%, black); }
   .card .sub { font-size: 6.2pt; color: #444; margin-bottom: 1mm; }
   .card .art { height: 25mm; border: 0.6mm solid var(--frame); border-radius: 1.5mm; background: #fff; display: flex; align-items: center; justify-content: center; margin-bottom: 1.2mm; position: relative; overflow: hidden; }
-  .card .art .ghost { font-size: 44pt; font-weight: 900; color: var(--frame); opacity: 0.13; font-style: italic; }
-  .card .art .hint { position: absolute; bottom: 0.6mm; right: 1mm; font-size: 5pt; color: #aaa; }
+  .card .art .ghost { font-size: 44pt; font-weight: 900; color: var(--frame); opacity: 0.22; font-style: italic; }
+  .card .art .hint { position: absolute; bottom: 0.6mm; right: 1mm; font-size: 5pt; color: #777; }
   .card .ability { background: #fff; border-radius: 1.2mm; padding: 0.8mm 1.2mm; margin-bottom: 1mm; }
   .card .ability b { color: #c0392b; }
-  .card .move { border-top: 0.3mm solid rgba(0,0,0,0.25); padding: 0.9mm 0; }
+  .card .move { border-top: 0.3mm solid rgba(0,0,0,0.55); padding: 0.9mm 0; }
   .card .move .row { display: flex; align-items: baseline; gap: 1.2mm; }
   .card .move .cost { min-width: 9mm; font-size: 7pt; }
   .card .move .mname { font-weight: 800; font-size: 8pt; flex: 1; }
   .card .move .dmg { font-weight: 900; font-size: 8pt; }
   .card .move .mtext { margin-left: 10.2mm; }
-  .card .foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 6pt; font-weight: 700; border-top: 0.3mm solid rgba(0,0,0,0.25); padding-top: 0.8mm; }
+  .card .foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 6pt; font-weight: 700; border-top: 0.3mm solid rgba(0,0,0,0.55); padding-top: 0.8mm; }
   .card .battery { display: flex; justify-content: space-between; align-items: center; background: #1a1a1a; color: #fff; border-radius: 1mm; padding: 0.6mm 1.5mm; margin-top: 0.8mm; font-weight: 800; font-size: 7pt; }
   .card .battery span { width: 5mm; text-align: center; }
   .card .title { font-size: 12pt; font-weight: 800; margin: 0.6mm 0 1mm; }
@@ -208,7 +212,7 @@ function driverCard(d) {
 }
 
 function blankDriver() {
-  return `<div class="card" style="--frame:#555;--bg:#f6f6f6">
+  return `<div class="card" style="--frame:#555;--bg:#e6e6e6">
     <div class="kind">Driver · make your own</div>
     <div class="top"><span class="name blank-line" style="flex:1;margin-right:2mm"></span><span class="num">#__</span></div>
     <div class="sub">Team ____________ · Flag ____</div>
@@ -223,7 +227,7 @@ function blankDriver() {
 
 function trackCard(t) {
   const night = t.chips.includes('NIGHT');
-  return `<div class="card" style="${night ? '--frame:#1c2a55;--bg:#e4e8f6' : '--frame:#1f6f4a;--bg:#eaf5ee'}">
+  return `<div class="card" style="${night ? '--frame:#1c2a55;--bg:#c9d1ee' : '--frame:#1f6f4a;--bg:#c8e6d3'}">
     <div class="kind">Track</div>
     <div class="top"><span class="name">${t.name}</span><span class="num" style="font-size:14pt">${t.flag}</span></div>
     <div class="sub">${t.gp}</div>
@@ -251,7 +255,7 @@ function tireCard(t) {
 function rcCard(c) {
   const tag = c.mistake ? '<span class="when" style="background:#c0392b">Mistake</span> ' : '';
   const extra = c.extra ? `<div class="flavor">Extra card: only add it at ${c.extra}.</div>` : '';
-  return `<div class="card" style="--frame:#1a1a1a;--bg:#fffbe0">
+  return `<div class="card" style="--frame:#1a1a1a;--bg:#fff2a8">
     <div class="rc-band"></div>
     <div class="kind">Race Control</div>
     <div class="title">${c.name}</div>
@@ -263,7 +267,7 @@ function rcCard(c) {
 }
 
 function pitCard(c) {
-  return `<div class="card" style="--frame:#1d4e89;--bg:#eaf1fb">
+  return `<div class="card" style="--frame:#1d4e89;--bg:#cbdff5">
     <div class="kind">Pit Wall</div>
     <div class="title">${c.name}</div>
     <div><span class="when">${c.when}</span></div>
@@ -272,7 +276,7 @@ function pitCard(c) {
 }
 
 function blankPit() {
-  return `<div class="card" style="--frame:#1d4e89;--bg:#eaf1fb">
+  return `<div class="card" style="--frame:#1d4e89;--bg:#cbdff5">
     <div class="kind">Pit Wall · make your own</div>
     <div class="title blank-line" style="height:6mm"></div>
     <div><span class="when">When: ________</span></div>
@@ -335,6 +339,20 @@ const laps = document.getElementById('laps');
 for (let n = 1; n <= 8; n++) laps.innerHTML += `<div>${n}</div>`;
 laps.innerHTML += '<div>🏁</div>';
 
+// Swap every bolt character for the solid shape, so the card text can keep the plain character
+function drawBolts() {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT,
+    n => n.data.includes('⚡') && n.parentNode.nodeName !== 'SCRIPT' ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  const bolt = '<svg class="bolt" viewBox="0 0 14 20" role="img" aria-label="battery"><path d="M9 0 0 11.5h5.6L3.6 20 14 7.8H7.9L11.5 0z"/></svg>';
+  nodes.forEach(n => {
+    const t = document.createElement('template');
+    t.innerHTML = n.data.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/⚡\uFE0F?/g, bolt);
+    n.replaceWith(t.content);
+  });
+}
+
 // Mark anything that doesn't fit its page or card with a red OVERFLOW flag
 function flagOverflow() {
   document.querySelectorAll('.page, .card').forEach(el => {
@@ -345,6 +363,7 @@ function flagOverflow() {
   });
 }
 if (wanted) document.querySelectorAll('section.page').forEach(s => s.remove());
+drawBolts();
 flagOverflow();
 </script>
 </body>
